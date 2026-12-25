@@ -21,11 +21,11 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.3">
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" href="icon-192-v3.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon-v3.png">
-<title>丸飛盤</title>
+<meta name="app-version" content="v1.4">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" href="icon-192-v4.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v4.png">
+<title>股匯</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -244,7 +244,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 <body>
 <div id="xian-gate" data-html2canvas-ignore="true">
   <form class="xian-gate-card" id="xian-gate-form" autocomplete="off">
-    <h1>丸飛盤</h1>
+    <h1>股匯</h1>
     <p>輸入一次，這台裝置會記住</p>
     <input id="xian-gate-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="密碼" placeholder="密碼">
     <button type="submit">進入</button>
@@ -308,9 +308,9 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 <div class="wrap" id="topAnchor">
   <header class="topbar">
     <div class="brand">
-      <img src="icon-192-v3.png" alt="丸飛盤">
-      <h1>丸飛盤</h1>
-      <span class="ver">v1.3</span>
+      <img src="icon-192-v4.png" alt="股匯">
+      <h1>股匯</h1>
+      <span class="ver">v1.4</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
@@ -817,13 +817,13 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
         renderActiveQuote();
         setTimeout(drawChart, 30);
       } else {
-        document.title = "台股自選｜丸飛盤";
+        document.title = "台股自選｜股匯";
       }
     } else {
       if (backBar) backBar.classList.add("hidden");
       if (chartStack) chartStack.classList.add("hidden");
       renderFxSection();
-      document.title = "匯率折扣｜丸飛盤";
+      document.title = "匯率折扣｜股匯";
     }
 
     updateSessionBadge();
@@ -1110,7 +1110,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     if (backBar) backBar.classList.add("hidden");
     if (chartStack && state.view === "watch") chartStack.classList.add("hidden");
     renderWatchlist();
-    document.title = "台股自選｜丸飛盤";
+    document.title = "台股自選｜股匯";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1342,7 +1342,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     var showingChart = state.view === "market" || (state.view === "watch" && state.watchChartOpen);
     if (showingChart && isFinite(price)) {
       var arrowTitle = chg > 0 ? "▲" : chg < 0 ? "▼" : "";
-      document.title = fmtP(price) + " " + arrowTitle + fmtP(Math.abs(chg)) + " " + it.name + "｜丸飛盤";
+      document.title = fmtP(price) + " " + arrowTitle + fmtP(Math.abs(chg)) + " " + it.name + "｜股匯";
     }
 
     if (isFinite(price) && state.bars.length && prefs.mode !== "D") {
@@ -2003,8 +2003,8 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
-      app: "丸飛盤",
-      version: "v1.3",
+      app: "股匯",
+      version: "v1.4",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
@@ -2013,7 +2013,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "wanfeipan-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.download = "guhui-backup-" + new Date().toISOString().slice(0, 10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
     setTwMsg("已匯出 " + watchlist.length + " 檔台股自選備份檔", "ok");
@@ -2040,7 +2040,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
           fetchQuotes();
           setTwMsg("已還原 " + watchlist.length + " 檔台股自選清單", "ok");
         } catch (err) {
-          setTwMsg("匯入失敗：請選擇丸飛盤匯出的 JSON 備份檔", "err");
+          setTwMsg("匯入失敗：請選擇股匯匯出的 JSON 備份檔", "err");
         }
       };
       reader.readAsText(f, "utf-8");
