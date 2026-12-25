@@ -21,11 +21,11 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.0">
-<link rel="manifest" href="manifest.webmanifest?v=1">
-<link rel="icon" href="icon-192-v1.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon-v1.png">
-<title>丸盤盤</title>
+<meta name="app-version" content="v1.1">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" href="icon-192-v2.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<title>丸飛盤</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -221,7 +221,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 <body>
 <div id="xian-gate" data-html2canvas-ignore="true">
   <form class="xian-gate-card" id="xian-gate-form" autocomplete="off">
-    <h1>丸盤盤</h1>
+    <h1>丸飛盤</h1>
     <p>輸入一次，這台裝置會記住</p>
     <input id="xian-gate-input" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="密碼" placeholder="密碼">
     <button type="submit">進入</button>
@@ -285,9 +285,9 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 <div class="wrap" id="topAnchor">
   <header class="topbar">
     <div class="brand">
-      <img src="icon-192-v1.png" alt="丸盤盤">
-      <h1>丸盤盤</h1>
-      <span class="ver">v1.0</span>
+      <img src="icon-192-v2.png" alt="丸飛盤">
+      <h1>丸飛盤</h1>
+      <span class="ver">v1.1</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
@@ -1198,7 +1198,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
     var arrowTitle = chg > 0 ? "▲" : chg < 0 ? "▼" : "";
     if (isFinite(price)) {
-      document.title = fmtP(price) + " " + arrowTitle + fmtP(Math.abs(chg)) + " " + it.name + "｜丸盤盤";
+      document.title = fmtP(price) + " " + arrowTitle + fmtP(Math.abs(chg)) + " " + it.name + "｜丸飛盤";
     }
 
     if (isFinite(price) && state.bars.length && prefs.mode !== "D") {
@@ -1841,8 +1841,8 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   // JSON 匯出／匯入自選備份
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
-      app: "丸盤盤",
-      version: "v1.0",
+      app: "丸飛盤",
+      version: "v1.1",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
@@ -1851,7 +1851,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "wanpanpan-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.download = "wanfeipan-backup-" + new Date().toISOString().slice(0, 10) + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
     setTwMsg("已匯出 " + watchlist.length + " 檔台股自選備份檔", "ok");
@@ -1878,7 +1878,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
           fetchQuotes();
           setTwMsg("已還原 " + watchlist.length + " 檔台股自選清單", "ok");
         } catch (err) {
-          setTwMsg("匯入失敗：請選擇丸盤盤匯出的 JSON 備份檔", "err");
+          setTwMsg("匯入失敗：請選擇丸飛盤匯出的 JSON 備份檔", "err");
         }
       };
       reader.readAsText(f, "utf-8");
