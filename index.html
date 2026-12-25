@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.2">
+<meta name="app-version" content="v1.3">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" href="icon-192-v3.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v3.png">
@@ -58,6 +58,22 @@ button,a,input{font:inherit;color:inherit}
 .tool-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:38px;padding:5px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14.5px;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}
 .tool-btn:hover{filter:brightness(.95)}
 
+/* ===== 固定頂部三大主分頁切換列（隨時一鍵切換／返回） ===== */
+.main-nav{position:sticky;top:6px;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(40,30,18,.10)}
+.nav-tab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 10px;border-radius:12px;border:1.5px solid transparent;background:var(--tray);color:var(--ink);font-size:16.5px;font-weight:900;cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .08s ease;white-space:nowrap}
+.nav-tab:hover{filter:brightness(.96)}
+.nav-tab:active{transform:scale(.98)}
+.nav-tab.on{background:var(--accent-warm);color:#fff;border-color:var(--accent-warm);box-shadow:0 2px 8px rgba(180,67,42,.26)}
+.nav-tab .tab-sub{font-size:12px;font-weight:800;opacity:.85}
+@media(max-width:560px){
+  .nav-tab{font-size:14.5px;padding:7px 4px;gap:3px;min-height:44px}
+  .nav-tab .tab-sub{display:none}
+}
+
+.view-pane{display:flex;flex-direction:column;gap:10px}
+.view-pane.hidden{display:none!important}
+.hidden{display:none!important}
+
 .ticker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 @media(max-width:900px){.ticker-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:460px){.ticker-grid{grid-template-columns:repeat(2,1fr)}}
@@ -71,6 +87,11 @@ button,a,input{font:inherit;color:inherit}
 .tk-card.on .tk-tag{background:var(--accent-warm);color:#fff}
 .tk-price{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink)}
 .tk-chg{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.chart-stack{display:flex;flex-direction:column;gap:10px}
+.chart-backbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--tray);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.back-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--accent-warm);background:var(--card);color:var(--accent-warm);font-size:14.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.back-btn:hover{background:var(--accent-warm);color:#fff}
 
 .quote-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 16px;box-shadow:0 2px 10px rgba(64,49,28,.06);display:flex;flex-direction:column;gap:11px}
 .quote-main{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -126,8 +147,10 @@ button,a,input{font:inherit;color:inherit}
 .sec-header h2{margin:0;font-size:19px;font-weight:900;display:flex;align-items:center;gap:7px}
 .sec-sub{font-size:13px;color:var(--sub);font-weight:700}
 .sec-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.mini-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--tray);color:var(--ink);font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+.mini-btn{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--tray);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
 .mini-btn:hover{filter:brightness(.94)}
+.mini-btn.jump{border-color:var(--accent-warm);color:var(--accent-warm);background:var(--card)}
+.mini-btn.jump:hover{background:var(--accent-warm);color:#fff}
 
 .tw-add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
 .tw-input-wrap{flex:1 1 240px;display:flex;align-items:center;background:var(--tray);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
@@ -287,160 +310,195 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     <div class="brand">
       <img src="icon-192-v3.png" alt="丸飛盤">
       <h1>丸飛盤</h1>
-      <span class="ver">v1.2</span>
+      <span class="ver">v1.3</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
-      <a class="tool-btn" href="#twWatchSection">📊 台股自選</a>
-      <a class="tool-btn" href="#fxSection">💱 匯率折扣</a>
       <button type="button" class="tool-btn" id="btnReload">↻ 更新</button>
       <button type="button" class="tool-btn" id="btnTheme">🌙 深色</button>
       <a class="tool-btn" href="https://soso20261213.github.io/pppchin/">🏠 回嫻嫻沒事</a>
     </div>
   </header>
 
-  <nav class="ticker-grid" id="tickerGrid" aria-label="台指夜盤與美股即時報價列"></nav>
+  <!-- 固定主導覽：預設一進去開啟「台股自選」，隨時一按切往「台指夜盤・美股」或「匯率折扣」 -->
+  <nav class="main-nav" id="mainNav" role="tablist" aria-label="主要功能切換">
+    <button type="button" class="nav-tab on" data-view="watch" role="tab" aria-selected="true">📊 台股自選</button>
+    <button type="button" class="nav-tab" data-view="market" role="tab" aria-selected="false">🌙 台指夜盤・美股</button>
+    <button type="button" class="nav-tab" data-view="fx" role="tab" aria-selected="false">💱 匯率折扣</button>
+  </nav>
 
-  <section class="quote-card" id="quotePanel" aria-label="即時報價明細">
-    <div class="quote-main">
-      <div class="price-block">
-        <span class="active-name" id="activeName">台指夜盤</span>
-        <div class="price-now is-flat" id="priceNow">-----</div>
-        <div class="price-chg is-flat" id="priceChg">-- (--%)</div>
+  <!-- ===== 分頁 1（預設開啟）：台股自選清單 ===== -->
+  <div class="view-pane" id="paneWatch">
+    <section class="sec-card" id="twWatchSection" aria-label="台股代號查詢與即時自選清單">
+      <div class="sec-header">
+        <div>
+          <h2>📊 台股自選即時盤價</h2>
+          <div class="sec-sub">輸入上市／上櫃／ETF 代號或股名即查即加；點股名看即時走勢圖</div>
+        </div>
+        <div class="sec-tools">
+          <button type="button" class="mini-btn jump" data-jump="market">🌙 台指・美股</button>
+          <button type="button" class="mini-btn jump" data-jump="fx">💱 匯率折扣</button>
+          <button type="button" class="mini-btn" id="btnExportJson">匯出備份</button>
+          <button type="button" class="mini-btn" id="btnImportJson">匯入還原</button>
+          <input type="file" id="importFileInput" accept="application/json,.json" hidden>
+        </div>
       </div>
-      <div class="quote-meta">
-        <div>最新成交：<b id="tradeTime">--:--:--</b></div>
-        <div id="sessionSub">台指期近月（TXF・夜盤＋日盤即時）</div>
+
+      <form class="tw-add-row" id="twAddForm" autocomplete="off">
+        <div class="tw-input-wrap">
+          <input id="twSearchInput" type="search" placeholder="輸入台股代號或名稱，例：2330、0050、00878、6488、鴻海…" aria-label="查詢台股代號或名稱">
+        </div>
+        <button type="submit" class="tw-add-btn" id="twAddBtn">＋ 查詢加入</button>
+      </form>
+      <div class="tw-suggest" id="twSuggest"></div>
+      <div class="tw-msg" id="twMsg" role="status"></div>
+
+      <div class="tw-table-wrap">
+        <table class="tw-table" aria-label="台股即時自選盤價清單">
+          <thead>
+            <tr>
+              <th>代號 / 股名</th>
+              <th>即時盤價</th>
+              <th>漲跌 / 幅度</th>
+              <th>開 / 高 / 低</th>
+              <th>成交張數</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="twWatchBody"></tbody>
+        </table>
       </div>
-    </div>
-
-    <div class="stats-grid">
-      <div class="stat-box"><span class="stat-lbl">開盤</span><span class="stat-val" id="stOpen">--</span></div>
-      <div class="stat-box"><span class="stat-lbl">最高</span><span class="stat-val" id="stHigh">--</span></div>
-      <div class="stat-box"><span class="stat-lbl">最低</span><span class="stat-val" id="stLow">--</span></div>
-      <div class="stat-box"><span class="stat-lbl">昨收參考</span><span class="stat-val" id="stPrev">--</span></div>
-      <div class="stat-box"><span class="stat-lbl" id="lblVol">成交口數</span><span class="stat-val" id="stVol">--</span></div>
-      <div class="stat-box"><span class="stat-lbl" id="lblExtra">委買 / 委賣</span><span class="stat-val" id="stExtra">-- / --</span></div>
-    </div>
-  </section>
-
-  <section class="chart-card" aria-label="即時走勢圖">
-    <div class="chart-head">
-      <div class="mode-group" id="modeGroup" role="tablist">
-        <button type="button" class="mode-btn on" data-mode="intraday">即時分時</button>
-        <button type="button" class="mode-btn" data-mode="1m">1分K</button>
-        <button type="button" class="mode-btn" data-mode="5m">5分K</button>
-        <button type="button" class="mode-btn" data-mode="15m">15分K</button>
-        <button type="button" class="mode-btn" data-mode="D">日K</button>
+      <div class="foot-note">
+        <span>資料來源：鉅亨網台股即時報價（點任一檔股名或 📈 立即看即時分時／K線圖）</span>
+        <span id="syncInfoWatch">同步中…</span>
       </div>
-      <div class="legend" id="chartLegend">
-        <span class="lg-item"><i class="lg-dot" style="background:var(--up)"></i>漲 / <i class="lg-dot" style="background:var(--down)"></i>跌</span>
-        <span class="lg-item" id="lgVwap"><i class="lg-dot" style="background:var(--vwap)"></i>均價線</span>
-        <span class="lg-item" id="lgPrev"><i class="lg-dash"></i>昨收線</span>
-      </div>
-    </div>
+    </section>
+  </div>
 
-    <div class="inspect-bar" id="inspectBar">滑鼠移過或手指滑動圖表可查看各時間點價量</div>
+  <!-- ===== 分頁 2：台指夜盤＋美股 6 格看板 ===== -->
+  <div class="view-pane hidden" id="paneMarket">
+    <nav class="ticker-grid" id="tickerGrid" aria-label="台指夜盤與美股即時報價列"></nav>
+  </div>
 
-    <div class="canvas-wrap" id="canvasWrap">
-      <canvas id="txfCanvas"></canvas>
-      <div class="chart-status" id="chartStatus">載入即時走勢圖中…</div>
-    </div>
-
-    <div class="foot-note">
-      <span id="feedInfo">資料來源：鉅亨網即時行情（無延遲・自動同步台指夜盤＋美股＋台股自選＋匯率）</span>
-      <span id="syncInfo">同步中…</span>
-    </div>
-  </section>
-
-  <!-- ===== 台股代號查詢與即時自選清單 ===== -->
-  <section class="sec-card" id="twWatchSection" aria-label="台股代號查詢與即時自選清單">
-    <div class="sec-header">
-      <div>
-        <h2>📊 台股代號查詢＆即時自選清單</h2>
-        <div class="sec-sub">支援上市、上櫃、ETF（輸入代號或常用股名秒查即加入；點股名可在上方看即時走勢圖）</div>
-      </div>
+  <!-- ===== 共用即時報價＋走勢圖面板（在「台指夜盤・美股」分頁常駐；在「台股自選」點選個股時展開並附回清單鈕） ===== -->
+  <div class="chart-stack hidden" id="chartStack">
+    <div class="chart-backbar hidden" id="watchChartBackBar">
+      <button type="button" class="back-btn" id="btnBackToWatch">← 關閉走勢圖・回台股自選</button>
       <div class="sec-tools">
-        <button type="button" class="mini-btn" id="btnExportJson">匯出備份</button>
-        <button type="button" class="mini-btn" id="btnImportJson">匯入還原</button>
-        <input type="file" id="importFileInput" accept="application/json,.json" hidden>
+        <button type="button" class="mini-btn jump" data-jump="market">🌙 去看台指夜盤・美股</button>
+        <button type="button" class="mini-btn jump" data-jump="fx">💱 去看匯率折扣</button>
       </div>
     </div>
 
-    <form class="tw-add-row" id="twAddForm" autocomplete="off">
-      <div class="tw-input-wrap">
-        <input id="twSearchInput" type="search" placeholder="輸入台股代號或名稱，例：2330、0050、00878、6488、鴻海…" aria-label="查詢台股代號或名稱">
-      </div>
-      <button type="submit" class="tw-add-btn" id="twAddBtn">＋ 查詢加入</button>
-    </form>
-    <div class="tw-suggest" id="twSuggest"></div>
-    <div class="tw-msg" id="twMsg" role="status"></div>
-
-    <div class="tw-table-wrap">
-      <table class="tw-table" aria-label="台股即時自選盤價清單">
-        <thead>
-          <tr>
-            <th>代號 / 股名</th>
-            <th>即時盤價</th>
-            <th>漲跌 / 幅度</th>
-            <th>開 / 高 / 低</th>
-            <th>成交張數</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="twWatchBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- ===== 即時匯率與七大銀行折扣試算（日元排序第一） ===== -->
-  <section class="sec-card" id="fxSection" aria-label="即時匯率與銀行網銀折扣">
-    <div class="sec-header">
-      <h2>💱 即時匯率＆銀行網銀折扣價（對台幣 TWD）</h2>
-      <span class="sec-sub" id="fxSubInfo">以日元排序第一・點幣別看各銀行網銀優惠價</span>
-    </div>
-
-    <div class="fx-grid" id="fxGrid" role="tablist" aria-label="幣別選擇"></div>
-
-    <div class="fx-calc-bar">
-      <div class="fx-calc-left">
-        <div class="fx-input-group">
-          <label for="fxTwdInput">台幣預算 NT$</label>
-          <input id="fxTwdInput" type="number" inputmode="numeric" min="0" step="1000" value="10000" aria-label="台幣預算">
+    <section class="quote-card" id="quotePanel" aria-label="即時報價明細">
+      <div class="quote-main">
+        <div class="price-block">
+          <span class="active-name" id="activeName">台指夜盤</span>
+          <div class="price-now is-flat" id="priceNow">-----</div>
+          <div class="price-chg is-flat" id="priceChg">-- (--%)</div>
         </div>
-        <div class="fx-quick-amts" id="fxQuickAmts">
-          <button type="button" class="fx-qbtn on" data-amt="10000">1萬</button>
-          <button type="button" class="fx-qbtn" data-amt="30000">3萬</button>
-          <button type="button" class="fx-qbtn" data-amt="50000">5萬</button>
-          <button type="button" class="fx-qbtn" data-amt="100000">10萬</button>
-        </div>
-        <div class="fx-input-group narrow" title="留空則依即時國際匯率＋銀行常見點差自動估算；也可直接輸入銀行當下牌告價">
-          <label for="fxBaseInput">牌告基準</label>
-          <input id="fxBaseInput" type="number" inputmode="decimal" step="0.0001" placeholder="自動估算" aria-label="自訂銀行牌告基準價">
+        <div class="quote-meta">
+          <div>最新成交：<b id="tradeTime">--:--:--</b></div>
+          <div id="sessionSub">台指期近月（TXF・夜盤＋日盤即時）</div>
         </div>
       </div>
-      <div class="fx-result-pill" id="fxMidSummary">國際匯率試算：載入中…</div>
-    </div>
 
-    <div class="bank-table-wrap">
-      <table class="bank-table" aria-label="各銀行網銀換匯折扣試算表">
-        <thead>
-          <tr>
-            <th>銀行 / 通路</th>
-            <th>網銀優惠減碼</th>
-            <th>預估折扣價（台幣）</th>
-            <th id="thConvert">NT$10,000 約可換</th>
-            <th>優惠說明</th>
-          </tr>
-        </thead>
-        <tbody id="bankTableBody"></tbody>
-      </table>
-    </div>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="stat-lbl">開盤</span><span class="stat-val" id="stOpen">--</span></div>
+        <div class="stat-box"><span class="stat-lbl">最高</span><span class="stat-val" id="stHigh">--</span></div>
+        <div class="stat-box"><span class="stat-lbl">最低</span><span class="stat-val" id="stLow">--</span></div>
+        <div class="stat-box"><span class="stat-lbl">昨收參考</span><span class="stat-val" id="stPrev">--</span></div>
+        <div class="stat-box"><span class="stat-lbl" id="lblVol">成交口數</span><span class="stat-val" id="stVol">--</span></div>
+        <div class="stat-box"><span class="stat-lbl" id="lblExtra">委買 / 委賣</span><span class="stat-val" id="stExtra">-- / --</span></div>
+      </div>
+    </section>
 
-    <div class="fx-foot">
-      💡 折扣價係以「即時國際匯率＋台灣銀行常見賣出點差」作為牌告基準，再扣除各銀行網銀常態減分試算（亦可直接在上方「牌告基準」欄填入某銀行當下牌告賣出價精算）；實際成交價與活動加碼券請點銀行旁「牌告↗」以各行官網為準。
-    </div>
-  </section>
+    <section class="chart-card" aria-label="即時走勢圖">
+      <div class="chart-head">
+        <div class="mode-group" id="modeGroup" role="tablist">
+          <button type="button" class="mode-btn on" data-mode="intraday">即時分時</button>
+          <button type="button" class="mode-btn" data-mode="1m">1分K</button>
+          <button type="button" class="mode-btn" data-mode="5m">5分K</button>
+          <button type="button" class="mode-btn" data-mode="15m">15分K</button>
+          <button type="button" class="mode-btn" data-mode="D">日K</button>
+        </div>
+        <div class="legend" id="chartLegend">
+          <span class="lg-item"><i class="lg-dot" style="background:var(--up)"></i>漲 / <i class="lg-dot" style="background:var(--down)"></i>跌</span>
+          <span class="lg-item" id="lgVwap"><i class="lg-dot" style="background:var(--vwap)"></i>均價線</span>
+          <span class="lg-item" id="lgPrev"><i class="lg-dash"></i>昨收線</span>
+        </div>
+      </div>
+
+      <div class="inspect-bar" id="inspectBar">滑鼠移過或手指滑動圖表可查看各時間點價量</div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="txfCanvas"></canvas>
+        <div class="chart-status" id="chartStatus">載入即時走勢圖中…</div>
+      </div>
+
+      <div class="foot-note">
+        <span id="feedInfo">資料來源：鉅亨網即時行情（無延遲・自動同步）</span>
+        <span id="syncInfo">同步中…</span>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== 分頁 3：即時匯率與七大銀行折扣試算（日元排序第一） ===== -->
+  <div class="view-pane hidden" id="paneFx">
+    <section class="sec-card" id="fxSection" aria-label="即時匯率與銀行網銀折扣">
+      <div class="sec-header">
+        <div>
+          <h2>💱 即時匯率＆銀行網銀折扣價（對台幣 TWD）</h2>
+          <div class="sec-sub" id="fxSubInfo">以日元排序第一・點幣別看各銀行網銀優惠價</div>
+        </div>
+        <div class="sec-tools">
+          <button type="button" class="mini-btn jump" data-jump="watch">📊 回台股自選</button>
+          <button type="button" class="mini-btn jump" data-jump="market">🌙 台指・美股</button>
+        </div>
+      </div>
+
+      <div class="fx-grid" id="fxGrid" role="tablist" aria-label="幣別選擇"></div>
+
+      <div class="fx-calc-bar">
+        <div class="fx-calc-left">
+          <div class="fx-input-group">
+            <label for="fxTwdInput">台幣預算 NT$</label>
+            <input id="fxTwdInput" type="number" inputmode="numeric" min="0" step="1000" value="10000" aria-label="台幣預算">
+          </div>
+          <div class="fx-quick-amts" id="fxQuickAmts">
+            <button type="button" class="fx-qbtn on" data-amt="10000">1萬</button>
+            <button type="button" class="fx-qbtn" data-amt="30000">3萬</button>
+            <button type="button" class="fx-qbtn" data-amt="50000">5萬</button>
+            <button type="button" class="fx-qbtn" data-amt="100000">10萬</button>
+          </div>
+          <div class="fx-input-group narrow" title="留空則依即時國際匯率＋銀行常見點差自動估算；也可直接輸入銀行當下牌告價">
+            <label for="fxBaseInput">牌告基準</label>
+            <input id="fxBaseInput" type="number" inputmode="decimal" step="0.0001" placeholder="自動估算" aria-label="自訂銀行牌告基準價">
+          </div>
+        </div>
+        <div class="fx-result-pill" id="fxMidSummary">國際匯率試算：載入中…</div>
+      </div>
+
+      <div class="bank-table-wrap">
+        <table class="bank-table" aria-label="各銀行網銀換匯折扣試算表">
+          <thead>
+            <tr>
+              <th>銀行 / 通路</th>
+              <th>網銀優惠減碼</th>
+              <th>預估折扣價（台幣）</th>
+              <th id="thConvert">NT$10,000 約可換</th>
+              <th>優惠說明</th>
+            </tr>
+          </thead>
+          <tbody id="bankTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="fx-foot">
+        💡 折扣價係以「即時國際匯率＋台灣銀行常見賣出點差」作為牌告基準，再扣除各銀行網銀常態減分試算（亦可直接在上方「牌告基準」欄填入某銀行當下牌告賣出價精算）；實際成交價與活動加碼券請點銀行旁「牌告↗」以各行官網為準。
+      </div>
+    </section>
+  </div>
 </div>
 
 <script>
@@ -457,7 +515,6 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   var ITEM_MAP = {};
   ITEMS.forEach(function(it) { ITEM_MAP[it.id] = it; });
 
-  // 常用台股／ETF 快捷搜尋字典（任何其他上市／上櫃代號也可直接輸入查詢！）
   var POPULAR_TW = [
     ["2330","台積電"],["0050","元大台灣50"],["0056","元大高股息"],["00878","國泰永續高股息"],
     ["00919","群益台灣精選高息"],["00929","復華台灣科技優息"],["00713","元大台灣高息低波"],["006208","富邦台50"],
@@ -472,7 +529,6 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     ["3034","聯詠"],["2379","瑞昱"],["2327","國巨"],["2301","光寶科"],["3037","欣興"],["2368","金像電"]
   ];
 
-  // 匯率清單：以日元排序第一
   var FX_ITEMS = [
     { code: "JPY", sym: "FX:JPYTWD:FOREX", flag: "🇯🇵", name: "日元",   unit: "日圓",   digits: 4, bankSpread: 0.0022,  rateKind: "即期賣出", invDigits: 2 },
     { code: "KRW", sym: "FX:KRWTWD:FOREX", flag: "🇰🇷", name: "韓元",   unit: "韓元",   digits: 5, bankSpread: 0.00215, rateKind: "現鈔賣出", invDigits: 2 },
@@ -597,7 +653,10 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   }
 
   var state = {
-    activeId: ITEMS[0].id,
+    view: "watch",           // 預設一進去就是「自選股票」！
+    watchChartOpen: false,   // 在自選股票分頁時，點選個股才展開走勢圖（附回清單按鈕）
+    marketSym: ITEMS[0].id,  // 台指夜盤・美股分頁的目前標的
+    activeId: ITEMS[0].id,   // 目前圖表顯示的標的
     activeFx: "JPY",
     fxTwd: 10000,
     fxCustomBase: {},
@@ -619,7 +678,6 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
   function activeItem() {
     if (ITEM_MAP[state.activeId]) return ITEM_MAP[state.activeId];
-    // Dynamic Taiwan stock selected from watchlist!
     var m = /^TWS:([^:]+):STOCK$/.exec(state.activeId);
     if (m) {
       var code = m[1];
@@ -716,11 +774,68 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     return "is-flat";
   }
 
+  function switchView(nextView) {
+    if (["watch", "market", "fx"].indexOf(nextView) < 0) nextView = "watch";
+    state.view = nextView;
+
+    var paneWatch = document.getElementById("paneWatch");
+    var paneMarket = document.getElementById("paneMarket");
+    var paneFx = document.getElementById("paneFx");
+    var chartStack = document.getElementById("chartStack");
+    var backBar = document.getElementById("watchChartBackBar");
+
+    if (paneWatch) paneWatch.classList.toggle("hidden", nextView !== "watch");
+    if (paneMarket) paneMarket.classList.toggle("hidden", nextView !== "market");
+    if (paneFx) paneFx.classList.toggle("hidden", nextView !== "fx");
+
+    document.querySelectorAll("#mainNav .nav-tab").forEach(function(btn) {
+      var on = btn.getAttribute("data-view") === nextView;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+
+    if (nextView === "market") {
+      if (backBar) backBar.classList.add("hidden");
+      if (chartStack) chartStack.classList.remove("hidden");
+      if (state.activeId !== state.marketSym) {
+        state.activeId = state.marketSym;
+        state.bars = [];
+        state.hoverIdx = -1;
+        syncTickerActive();
+        renderActiveQuote();
+        fetchChart(true);
+      } else {
+        renderActiveQuote();
+        if (!state.bars.length) fetchChart(true);
+        else setTimeout(drawChart, 30);
+      }
+    } else if (nextView === "watch") {
+      var showWatchChart = state.watchChartOpen && /^TWS:/.test(state.activeId);
+      if (backBar) backBar.classList.toggle("hidden", !showWatchChart);
+      if (chartStack) chartStack.classList.toggle("hidden", !showWatchChart);
+      if (showWatchChart) {
+        renderActiveQuote();
+        setTimeout(drawChart, 30);
+      } else {
+        document.title = "台股自選｜丸飛盤";
+      }
+    } else {
+      if (backBar) backBar.classList.add("hidden");
+      if (chartStack) chartStack.classList.add("hidden");
+      renderFxSection();
+      document.title = "匯率折扣｜丸飛盤";
+    }
+
+    updateSessionBadge();
+    renderWatchlist();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function buildTickerGrid() {
     var grid = document.getElementById("tickerGrid");
     if (!grid) return;
     grid.innerHTML = ITEMS.map(function(it) {
-      return '<button type="button" class="tk-card' + (it.id === state.activeId ? ' on' : '') + '" data-sym="' + it.id + '">' +
+      return '<button type="button" class="tk-card' + (it.id === state.marketSym ? ' on' : '') + '" data-sym="' + it.id + '">' +
         '<div class="tk-head"><span class="tk-name">' + it.name + '</span><span class="tk-tag">' + it.tag + '</span></div>' +
         '<div class="tk-price is-flat" data-price>--</div>' +
         '<div class="tk-chg is-flat" data-chg>-- (--%)</div>' +
@@ -743,7 +858,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
   function syncTickerActive() {
     document.querySelectorAll("#tickerGrid .tk-card").forEach(function(c) {
-      c.classList.toggle("on", c.getAttribute("data-sym") === state.activeId);
+      c.classList.toggle("on", c.getAttribute("data-sym") === state.marketSym);
     });
   }
 
@@ -923,9 +1038,9 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
         ? (arrow + fmtTwPrice(Math.abs(chg)) + " (" + sign + (isFinite(pct) ? pct.toFixed(2) : "0.00") + "%)")
         : "讀取中…";
 
-      var isActive = state.activeId === sym;
+      var isActive = state.view === "watch" && state.watchChartOpen && state.activeId === sym;
       return '<tr class="' + (isActive ? 'active-watch' : '') + '" data-wcode="' + esc(item.code) + '">' +
-        '<td><button type="button" class="tw-stock-btn" data-w-chart="' + esc(item.code) + '" title="點擊在上方查看即時走勢圖">' +
+        '<td><button type="button" class="tw-stock-btn" data-w-chart="' + esc(item.code) + '" title="點擊展開即時走勢圖">' +
           '<span class="tw-sname">' + esc(nm) + '</span>' +
           '<span class="tw-scode">' + esc(item.code) + '</span>' +
         '</button></td>' +
@@ -949,7 +1064,6 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     var q = (qText || "").trim().toLowerCase();
     var list;
     if (!q) {
-      // Show a few popular ones not already in watchlist
       var exists = {};
       watchlist.forEach(function(w) { exists[w.code] = 1; });
       list = POPULAR_TW.filter(function(p) { return !exists[p[0]]; }).slice(0, 8);
@@ -970,13 +1084,42 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     el.className = "tw-msg" + (kind ? " " + kind : "");
   }
 
+  function openWatchStockChart(code) {
+    var sym = twSym(code);
+    state.watchChartOpen = true;
+    state.activeId = sym;
+    state.bars = [];
+    state.hoverIdx = -1;
+    var backBar = document.getElementById("watchChartBackBar");
+    var chartStack = document.getElementById("chartStack");
+    if (backBar) backBar.classList.remove("hidden");
+    if (chartStack) chartStack.classList.remove("hidden");
+    renderActiveQuote();
+    renderWatchlist();
+    updateSessionBadge();
+    fetchChart(true);
+    if (chartStack && chartStack.scrollIntoView) {
+      chartStack.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function closeWatchStockChart() {
+    state.watchChartOpen = false;
+    var backBar = document.getElementById("watchChartBackBar");
+    var chartStack = document.getElementById("chartStack");
+    if (backBar) backBar.classList.add("hidden");
+    if (chartStack && state.view === "watch") chartStack.classList.add("hidden");
+    renderWatchlist();
+    document.title = "台股自選｜丸飛盤";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function addTaiwanStock(rawInput) {
     var raw = (rawInput || "").trim().toUpperCase();
     if (!raw) {
       setTwMsg("請輸入台股代號（例：2330、0050、00878）或常用股名", "err");
       return;
     }
-    // Check if user typed a Chinese stock name matching POPULAR_TW
     var code = raw;
     if (!/^[0-9A-Z]{4,6}$/.test(code)) {
       var found = POPULAR_TW.filter(function(p) {
@@ -996,8 +1139,8 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
     var dup = watchlist.filter(function(w) { return w.code === code; })[0];
     if (dup) {
-      setTwMsg(code + " " + dup.name + " 已在自選清單中，已切換上方走勢圖", "ok");
-      selectSymbol(twSym(code), true);
+      setTwMsg(code + " " + dup.name + " 已在自選清單中，已展開即時走勢圖", "ok");
+      openWatchStockChart(code);
       return;
     }
 
@@ -1196,8 +1339,9 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       setStat("stExtra", "--", "");
     }
 
-    var arrowTitle = chg > 0 ? "▲" : chg < 0 ? "▼" : "";
-    if (isFinite(price)) {
+    var showingChart = state.view === "market" || (state.view === "watch" && state.watchChartOpen);
+    if (showingChart && isFinite(price)) {
+      var arrowTitle = chg > 0 ? "▲" : chg < 0 ? "▼" : "";
       document.title = fmtP(price) + " " + arrowTitle + fmtP(Math.abs(chg)) + " " + it.name + "｜丸飛盤";
     }
 
@@ -1219,24 +1363,6 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
           drawChart();
         }
       }
-    }
-  }
-
-  function selectSymbol(sym, scrollTop) {
-    if (!sym) return;
-    if (sym !== state.activeId) {
-      state.activeId = sym;
-      state.bars = [];
-      state.hoverIdx = -1;
-      syncTickerActive();
-      renderActiveQuote();
-      renderWatchlist();
-      updateSessionBadge();
-      fetchChart(true);
-    }
-    if (scrollTop) {
-      var panel = document.getElementById("quotePanel");
-      if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
@@ -1299,7 +1425,6 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     var syms = ITEMS.map(function(it) { return it.id; })
       .concat(FX_ITEMS.map(function(f) { return f.sym; }))
       .concat(watchlist.map(function(w) { return twSym(w.code); }));
-    // Deduplicate
     var seen = {}, uniq = [];
     syms.forEach(function(s) { if (!seen[s]) { seen[s] = 1; uniq.push(s); } });
     return "https://ws.api.cnyes.com/ws/api/v1/quote/quotes/" + uniq.join(",") + "?column=B,D";
@@ -1320,12 +1445,17 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
         renderWatchlist();
         renderFxSection();
         updateSessionBadge();
-        var syncEl = document.getElementById("syncInfo");
-        if (syncEl) syncEl.textContent = "更新於 " + fmtTaipei(Math.floor(Date.now() / 1000), "time");
+        var tStr = "更新於 " + fmtTaipei(Math.floor(Date.now() / 1000), "time");
+        var s1 = document.getElementById("syncInfo");
+        var s2 = document.getElementById("syncInfoWatch");
+        if (s1) s1.textContent = tStr;
+        if (s2) s2.textContent = tStr;
       })
       .catch(function() {
-        var syncEl = document.getElementById("syncInfo");
-        if (syncEl) syncEl.textContent = "連線重試中…";
+        var s1 = document.getElementById("syncInfo");
+        var s2 = document.getElementById("syncInfoWatch");
+        if (s1) s1.textContent = "連線重試中…";
+        if (s2) s2.textContent = "連線重試中…";
       })
       .finally(function() {
         state.quoteBusy = false;
@@ -1387,7 +1517,10 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     var quoteMs = state.isLive ? 2000 : 12000;
     var chartMs = state.isLive ? 6000 : 30000;
     state.quoteTimer = setTimeout(fetchQuotes, quoteMs);
-    state.chartTimer = setTimeout(function() { fetchChart(false); }, chartMs);
+    var chartVisible = state.view === "market" || (state.view === "watch" && state.watchChartOpen);
+    if (chartVisible) {
+      state.chartTimer = setTimeout(function() { fetchChart(false); }, chartMs);
+    }
   }
 
   function cssVar(name) {
@@ -1436,8 +1569,9 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     var wrap = document.getElementById("canvasWrap");
     var canvas = document.getElementById("txfCanvas");
     if (!wrap || !canvas) return;
-    var bars = state.bars;
     var rect = wrap.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    var bars = state.bars;
     var W = Math.max(300, Math.floor(rect.width));
     var H = Math.max(260, Math.floor(rect.height));
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1770,13 +1904,42 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     state.hoverIdx = -1; drawChart(); updateInspectBar();
   });
 
+  // 固定三大主分頁切換 + 頁內所有快捷跳轉鈕
+  document.getElementById("mainNav").addEventListener("click", function(e) {
+    var btn = e.target.closest("[data-view]");
+    if (!btn) return;
+    var v = btn.getAttribute("data-view");
+    if (v === "watch" && state.view === "watch" && state.watchChartOpen) {
+      closeWatchStockChart();
+      return;
+    }
+    switchView(v);
+  });
+
+  document.addEventListener("click", function(e) {
+    var j = e.target.closest("[data-jump]");
+    if (j) {
+      switchView(j.getAttribute("data-jump"));
+    }
+  });
+
+  document.getElementById("btnBackToWatch").addEventListener("click", closeWatchStockChart);
+
   document.getElementById("tickerGrid").addEventListener("click", function(e) {
     var card = e.target.closest(".tk-card");
     if (!card) return;
-    selectSymbol(card.getAttribute("data-sym"), false);
+    var sym = card.getAttribute("data-sym");
+    if (!sym) return;
+    state.marketSym = sym;
+    state.activeId = sym;
+    state.bars = [];
+    state.hoverIdx = -1;
+    syncTickerActive();
+    renderActiveQuote();
+    updateSessionBadge();
+    fetchChart(true);
   });
 
-  // 台股查詢表單＋中文組字保護
   var twSearchEl = document.getElementById("twSearchInput");
   var composing = false;
   if (twSearchEl) {
@@ -1805,7 +1968,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   document.getElementById("twWatchBody").addEventListener("click", function(e) {
     var chartBtn = e.target.closest("[data-w-chart]");
     if (chartBtn) {
-      selectSymbol(twSym(chartBtn.getAttribute("data-w-chart")), true);
+      openWatchStockChart(chartBtn.getAttribute("data-w-chart"));
       return;
     }
     var upBtn = e.target.closest("[data-w-up]");
@@ -1834,15 +1997,14 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       renderWatchlist();
       renderSuggestions(twSearchEl ? twSearchEl.value : "");
       setTwMsg("已移除 " + code, "");
-      if (state.activeId === twSym(code)) selectSymbol(ITEMS[0].id, false);
+      if (state.activeId === twSym(code)) closeWatchStockChart();
     }
   });
 
-  // JSON 匯出／匯入自選備份
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
       app: "丸飛盤",
-      version: "v1.2",
+      version: "v1.3",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
@@ -1954,13 +2116,17 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
   document.getElementById("btnReload").addEventListener("click", function() {
     fetchQuotes();
-    fetchChart(true);
+    if (state.view === "market" || (state.view === "watch" && state.watchChartOpen)) {
+      fetchChart(true);
+    }
   });
 
   document.addEventListener("visibilitychange", function() {
     if (!document.hidden) {
       fetchQuotes();
-      fetchChart(false);
+      if (state.view === "market" || (state.view === "watch" && state.watchChartOpen)) {
+        fetchChart(false);
+      }
     } else {
       clearTimeout(state.quoteTimer);
       clearTimeout(state.chartTimer);
@@ -1988,10 +2154,9 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   renderSuggestions("");
   applyTheme();
   syncModeButtons();
-  updateSessionBadge();
+  switchView("watch"); // 預設一進去就是自選股票！
   setInterval(updateSessionBadge, 1000);
   fetchQuotes();
-  fetchChart(true);
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(function() {});
