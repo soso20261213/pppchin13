@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.4">
+<meta name="app-version" content="v1.5">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" href="icon-192-v4.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v4.png">
@@ -160,10 +160,12 @@ button,a,input{font:inherit;color:inherit}
 .tw-add-btn:hover{filter:brightness(1.06)}
 .tw-add-btn:disabled{opacity:.55;cursor:wait}
 .tw-msg{font-size:13.5px;font-weight:800;min-height:18px;color:var(--sub)}
+.tw-msg:empty{display:none}
 .tw-msg.err{color:var(--up)}
 .tw-msg.ok{color:var(--down)}
 
 .tw-suggest{display:flex;gap:6px;flex-wrap:wrap}
+.tw-suggest:empty{display:none}
 .tw-sug-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--tray);color:var(--ink);font-size:13px;font-weight:800;cursor:pointer}
 .tw-sug-btn:hover{border-color:var(--accent-warm);color:var(--accent-warm)}
 
@@ -310,7 +312,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     <div class="brand">
       <img src="icon-192-v4.png" alt="股匯">
       <h1>股匯</h1>
-      <span class="ver">v1.4</span>
+      <span class="ver">v1.5</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
@@ -1062,16 +1064,13 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     var box = document.getElementById("twSuggest");
     if (!box) return;
     var q = (qText || "").trim().toLowerCase();
-    var list;
     if (!q) {
-      var exists = {};
-      watchlist.forEach(function(w) { exists[w.code] = 1; });
-      list = POPULAR_TW.filter(function(p) { return !exists[p[0]]; }).slice(0, 8);
-    } else {
-      list = POPULAR_TW.filter(function(p) {
-        return p[0].toLowerCase().indexOf(q) >= 0 || p[1].toLowerCase().indexOf(q) >= 0;
-      }).slice(0, 8);
+      box.innerHTML = "";
+      return;
     }
+    var list = POPULAR_TW.filter(function(p) {
+      return p[0].toLowerCase().indexOf(q) >= 0 || p[1].toLowerCase().indexOf(q) >= 0;
+    }).slice(0, 8);
     box.innerHTML = list.map(function(p) {
       return '<button type="button" class="tw-sug-btn" data-sug-code="' + esc(p[0]) + '" data-sug-name="' + esc(p[1]) + '">＋ ' + esc(p[0]) + ' ' + esc(p[1]) + '</button>';
     }).join("");
@@ -1133,7 +1132,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       }
     }
     if (!/^[0-9A-Z]{4,6}$/.test(code)) {
-      setTwMsg("請輸入 4～6 碼台股代號（如 2330、0050、00631L），或點下方快選股名", "err");
+      setTwMsg("請輸入 4～6 碼台股代號（如 2330、0050、00631L）或常見股名", "err");
       return;
     }
 
@@ -2004,7 +2003,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
       app: "股匯",
-      version: "v1.4",
+      version: "v1.5",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
