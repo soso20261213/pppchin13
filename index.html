@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.5">
+<meta name="app-version" content="v1.6">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="icon" href="icon-192-v4.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v4.png">
@@ -74,19 +74,19 @@ button,a,input{font:inherit;color:inherit}
 .view-pane.hidden{display:none!important}
 .hidden{display:none!important}
 
-.ticker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-@media(max-width:900px){.ticker-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:460px){.ticker-grid{grid-template-columns:repeat(2,1fr)}}
-.tk-card{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 11px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;box-shadow:0 2px 8px rgba(64,49,28,.05);transition:border-color .15s ease,transform .1s ease}
+.ticker-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+@media(max-width:1020px){.ticker-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}}
+@media(max-width:520px){.ticker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tk-card{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 9px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;box-shadow:0 2px 8px rgba(64,49,28,.05);transition:border-color .15s ease,transform .1s ease;min-width:0}
 .tk-card:hover{filter:brightness(.97)}
 .tk-card:active{transform:scale(.98)}
 .tk-card.on{border-color:var(--accent-warm);box-shadow:0 0 0 2px rgba(180,67,42,.22),0 3px 10px rgba(180,67,42,.12)}
 .tk-head{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.tk-name{font-size:14px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tk-tag{font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--tray);color:var(--sub);white-space:nowrap}
+.tk-name{font-size:13.5px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-tag{font-size:11px;font-weight:800;padding:1px 6px;border-radius:999px;background:var(--tray);color:var(--sub);white-space:nowrap;flex-shrink:0}
 .tk-card.on .tk-tag{background:var(--accent-warm);color:#fff}
-.tk-price{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink)}
-.tk-chg{font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk-price{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink)}
+.tk-chg{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .chart-stack{display:flex;flex-direction:column;gap:10px}
 .chart-backbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--tray);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
@@ -312,7 +312,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     <div class="brand">
       <img src="icon-192-v4.png" alt="股匯">
       <h1>股匯</h1>
-      <span class="ver">v1.5</span>
+      <span class="ver">v1.6</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
@@ -379,7 +379,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
   <!-- ===== 分頁 2：台指夜盤＋美股 6 格看板 ===== -->
   <div class="view-pane hidden" id="paneMarket">
-    <nav class="ticker-grid" id="tickerGrid" aria-label="台指夜盤與美股即時報價列"></nav>
+    <nav class="ticker-grid" id="tickerGrid" aria-label="台指夜盤、台股加權與美股即時報價列"></nav>
   </div>
 
   <!-- ===== 共用即時報價＋走勢圖面板（在「台指夜盤・美股」分頁常駐；在「台股自選」點選個股時展開並附回清單鈕） ===== -->
@@ -507,12 +507,13 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 (function(){
   "use strict";
   var ITEMS = [
-    { id: "TWF:TXF:FUTURES", name: "台指夜盤",   full: "台指期近月（TXF）",   tag: "TXF",  digits: 0, market: "tw", volLbl: "成交口數" },
-    { id: "GI:DJI:INDEX",    name: "道瓊",       full: "道瓊工業指數（DJI）", tag: "美股", digits: 2, market: "us", volLbl: "成交量" },
-    { id: "GI:IXIC:INDEX",   name: "那斯達克",   full: "那斯達克綜合（IXIC）",tag: "美股", digits: 2, market: "us", volLbl: "成交量" },
-    { id: "GI:INX:INDEX",    name: "標普500",    full: "標普 500 指數（SPX）",tag: "美股", digits: 2, market: "us", volLbl: "成交量" },
-    { id: "GI:SOX:INDEX",    name: "費城半導體", full: "費城半導體指數（SOX）",tag: "美股", digits: 2, market: "us", volLbl: "成交量" },
-    { id: "USS:TSM:STOCK",   name: "台積電ADR",  full: "台積電 ADR（TSM）",   tag: "ADR",  digits: 2, market: "us", volLbl: "成交股數" }
+    { id: "TWF:TXF:FUTURES", name: "台指夜盤",   full: "台指期近月（TXF）",   tag: "TXF",  digits: 0, market: "tw",      volLbl: "成交口數" },
+    { id: "TWS:TSE01:INDEX", name: "台股加權",   full: "台灣加權指數（日盤）", tag: "日盤", digits: 2, market: "twindex", volLbl: "成交張數" },
+    { id: "GI:DJI:INDEX",    name: "道瓊",       full: "道瓊工業指數（DJI）", tag: "美股", digits: 2, market: "us",      volLbl: "成交量" },
+    { id: "GI:IXIC:INDEX",   name: "那斯達克",   full: "那斯達克綜合（IXIC）",tag: "美股", digits: 2, market: "us",      volLbl: "成交量" },
+    { id: "GI:INX:INDEX",    name: "標普500",    full: "標普 500 指數（SPX）",tag: "美股", digits: 2, market: "us",      volLbl: "成交量" },
+    { id: "GI:SOX:INDEX",    name: "費城半導體", full: "費城半導體指數（SOX）",tag: "美股", digits: 2, market: "us",      volLbl: "成交量" },
+    { id: "USS:TSM:STOCK",   name: "台積電ADR",  full: "台積電 ADR（TSM）",   tag: "ADR",  digits: 2, market: "us",      volLbl: "成交股數" }
   ];
   var ITEM_MAP = {};
   ITEMS.forEach(function(it) { ITEM_MAP[it.id] = it; });
@@ -812,7 +813,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
         else setTimeout(drawChart, 30);
       }
     } else if (nextView === "watch") {
-      var showWatchChart = state.watchChartOpen && /^TWS:/.test(state.activeId);
+      var showWatchChart = state.watchChartOpen && /^TWS:[^:]+:STOCK$/.test(state.activeId);
       if (backBar) backBar.classList.toggle("hidden", !showWatchChart);
       if (chartStack) chartStack.classList.toggle("hidden", !showWatchChart);
       if (showWatchChart) {
@@ -946,6 +947,9 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       if (it.market === "us") {
         pill.className = "session-pill night";
         text.textContent = "美股交易中 " + nowTime;
+      } else if (it.market === "twindex") {
+        pill.className = "session-pill live";
+        text.textContent = "台股日盤中 " + nowTime;
       } else if (it.market === "twstock") {
         pill.className = "session-pill live";
         text.textContent = "台股盤中 " + nowTime;
@@ -958,7 +962,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       if (sub) sub.textContent = it.full + "｜本盤 " + fmtTaipei(active[0], "mdhm") + "～" + fmtTaipei(active[1], "hm");
     } else if (sessions.length) {
       pill.className = "session-pill";
-      var label = it.market === "us" ? "美股休市 " : it.market === "twstock" ? "台股收盤 " : "台指休市 ";
+      var label = it.market === "us" ? "美股休市 " : it.market === "twindex" ? "台股日盤收盤 " : it.market === "twstock" ? "台股收盤 " : "台指休市 ";
       text.textContent = label + nowTime;
       if (sub) {
         var lastS = sessions[0];
@@ -973,7 +977,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       var isNightFb = hm >= 15 * 60 || hm <= 5 * 60;
       var isDayFb = hm >= 8 * 60 + 45 && hm <= 13 * 60 + 45;
       pill.className = "session-pill" + (isNightFb ? " night" : isDayFb ? " live" : "");
-      text.textContent = (it.market === "us" ? "美股 " : it.market === "twstock" ? "台股 " : (isNightFb ? "夜盤 " : isDayFb ? "日盤 " : "盤間 ")) + nowTime;
+      text.textContent = (it.market === "us" ? "美股 " : it.market === "twindex" ? "台股日盤 " : it.market === "twstock" ? "台股 " : (isNightFb ? "夜盤 " : isDayFb ? "日盤 " : "盤間 ")) + nowTime;
       if (sub) sub.textContent = it.full;
     }
   }
@@ -2003,7 +2007,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
       app: "股匯",
-      version: "v1.5",
+      version: "v1.6",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
