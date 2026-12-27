@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.7">
+<meta name="app-version" content="v1.8">
 <link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="icon" href="icon-192-v5.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
@@ -223,7 +223,7 @@ body.dark .tw-table tr.active-watch{background:rgba(217,91,67,.16)}
 .fx-result-pill b{color:var(--accent-warm);font-size:17px}
 
 .bank-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
-.bank-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:600px}
+.bank-table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:680px}
 .bank-table th{background:var(--tray);color:var(--sub);font-size:13px;font-weight:800;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .bank-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
 .bank-table tr:last-child td{border-bottom:0}
@@ -235,10 +235,12 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 .bank-link:hover{border-color:var(--accent-warm);color:var(--accent-warm)}
 .disc-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:800;background:var(--down-bg);color:var(--down);white-space:nowrap}
 .disc-pill.none{background:var(--tray);color:var(--sub)}
-.rate-final{font-size:17px;font-weight:900;color:var(--ink)}
-.rate-base-strike{font-size:12px;color:var(--sub);text-decoration:line-through;margin-left:4px}
-.conv-out{font-size:15.5px;font-weight:900;color:var(--ink)}
-.conv-save{font-size:12px;font-weight:800;color:var(--down);display:block}
+.fx-twd-main{font-size:16.5px;font-weight:900;color:var(--ink);white-space:nowrap}
+.fx-twd-main.buy-cost{color:var(--accent-warm)}
+.fx-twd-main.sell-in{color:var(--down)}
+.fx-unit-rate{font-size:12px;font-weight:700;color:var(--sub);display:block;margin-top:2px;white-space:nowrap}
+.rate-base-strike{font-size:11.5px;color:var(--sub);text-decoration:line-through;margin-left:4px;opacity:.8}
+.conv-save{font-size:12px;font-weight:800;color:var(--down);display:block;margin-top:1px;white-space:nowrap}
 .bank-note{font-size:12.5px;color:var(--sub);line-height:1.35}
 .fx-foot{font-size:12.5px;color:var(--sub);line-height:1.55}
 </style>
@@ -312,7 +314,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     <div class="brand">
       <img src="icon-192-v5.png" alt="股匯">
       <h1>股匯</h1>
-      <span class="ver">v1.7</span>
+      <span class="ver">v1.8</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
@@ -450,8 +452,8 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     <section class="sec-card" id="fxSection" aria-label="即時匯率與銀行網銀折扣">
       <div class="sec-header">
         <div>
-          <h2>💱 即時匯率＆銀行網銀折扣價（對台幣 TWD）</h2>
-          <div class="sec-sub" id="fxSubInfo">以日元排序第一・點幣別看各銀行網銀優惠價</div>
+          <h2>💱 即時匯率＆各銀行買賣新台幣試算</h2>
+          <div class="sec-sub" id="fxSubInfo">以日元排序第一・各銀行直接顯示「買外幣要花多少台幣」與「賣外幣入帳多少台幣」</div>
         </div>
         <div class="sec-tools">
           <button type="button" class="mini-btn jump" data-jump="watch">📊 回台股自選</button>
@@ -464,31 +466,26 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       <div class="fx-calc-bar">
         <div class="fx-calc-left">
           <div class="fx-input-group">
-            <label for="fxTwdInput">台幣預算 NT$</label>
-            <input id="fxTwdInput" type="number" inputmode="numeric" min="0" step="1000" value="10000" aria-label="台幣預算">
+            <label for="fxAmtInput" id="fxAmtLabel">買賣金額（日圓）</label>
+            <input id="fxAmtInput" type="number" inputmode="numeric" min="0" step="1000" value="10000" aria-label="買賣外幣金額">
           </div>
-          <div class="fx-quick-amts" id="fxQuickAmts">
-            <button type="button" class="fx-qbtn on" data-amt="10000">1萬</button>
-            <button type="button" class="fx-qbtn" data-amt="30000">3萬</button>
-            <button type="button" class="fx-qbtn" data-amt="50000">5萬</button>
-            <button type="button" class="fx-qbtn" data-amt="100000">10萬</button>
-          </div>
-          <div class="fx-input-group narrow" title="留空則依即時國際匯率＋銀行常見點差自動估算；也可直接輸入銀行當下牌告價">
-            <label for="fxBaseInput">牌告基準</label>
-            <input id="fxBaseInput" type="number" inputmode="decimal" step="0.0001" placeholder="自動估算" aria-label="自訂銀行牌告基準價">
+          <div class="fx-quick-amts" id="fxQuickAmts"></div>
+          <div class="fx-input-group narrow" title="留空則依即時國際匯率＋銀行常見點差自動估算；也可直接輸入銀行當下牌告賣出價">
+            <label for="fxBaseInput">牌告賣出</label>
+            <input id="fxBaseInput" type="number" inputmode="decimal" step="0.0001" placeholder="自動估算" aria-label="自訂銀行牌告賣出價">
           </div>
         </div>
         <div class="fx-result-pill" id="fxMidSummary">國際匯率試算：載入中…</div>
       </div>
 
       <div class="bank-table-wrap">
-        <table class="bank-table" aria-label="各銀行網銀換匯折扣試算表">
+        <table class="bank-table" aria-label="各銀行買賣外幣新台幣試算表">
           <thead>
             <tr>
               <th>銀行 / 通路</th>
-              <th>網銀優惠減碼</th>
-              <th>預估折扣價（台幣）</th>
-              <th id="thConvert">NT$10,000 約可換</th>
+              <th id="thBuyCost">買 10,000 日圓要花（新台幣）</th>
+              <th id="thSellIn">賣 10,000 日圓入帳（新台幣）</th>
+              <th>網銀優惠讓分</th>
               <th>優惠說明</th>
             </tr>
           </thead>
@@ -497,7 +494,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       </div>
 
       <div class="fx-foot">
-        💡 折扣價係以「即時國際匯率＋台灣銀行常見賣出點差」作為牌告基準，再扣除各銀行網銀常態減分試算（亦可直接在上方「牌告基準」欄填入某銀行當下牌告賣出價精算）；實際成交價與活動加碼券請點銀行旁「牌告↗」以各行官網為準。
+        💡「買入要花」＝依銀行牌告賣出價扣除網銀減分（花越少越省）；「賣出入帳」＝依銀行牌告買入價加上網銀加分（入帳越多越划算）。基準價依即時國際匯率＋台灣銀行常見點差推估，亦可於上方「牌告賣出」填入銀行當下牌告價精算；實際成交價與活動加碼券請點銀行旁「牌告↗」以各行官網為準。
       </div>
     </section>
   </div>
@@ -533,24 +530,35 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   ];
 
   var FX_ITEMS = [
-    { code: "JPY", sym: "FX:JPYTWD:FOREX", flag: "🇯🇵", name: "日元",   unit: "日圓",   digits: 4, bankSpread: 0.0022,  rateKind: "即期賣出", invDigits: 2 },
-    { code: "KRW", sym: "FX:KRWTWD:FOREX", flag: "🇰🇷", name: "韓元",   unit: "韓元",   digits: 5, bankSpread: 0.00215, rateKind: "現鈔賣出", invDigits: 2 },
-    { code: "CNY", sym: "FX:CNYTWD:FOREX", flag: "🇨🇳", name: "人民幣", unit: "人民幣", digits: 4, bankSpread: 0.025,   rateKind: "即期賣出", invDigits: 3 },
-    { code: "USD", sym: "FX:USDTWD:FOREX", flag: "🇺🇸", name: "美元",   unit: "美元",   digits: 3, bankSpread: 0.072,   rateKind: "即期賣出", invDigits: 4 }
+    { code: "JPY", sym: "FX:JPYTWD:FOREX", flag: "🇯🇵", name: "日元",   unit: "日圓",   digits: 4, bankSpread: 0.0022,  buySpread: 0.0022,  rateKind: "即期", invDigits: 2, defaultAmt: 10000,  step: 1000,  presets: [[1000,"1千"],[10000,"1萬"],[50000,"5萬"],[100000,"10萬"]] },
+    { code: "KRW", sym: "FX:KRWTWD:FOREX", flag: "🇰🇷", name: "韓元",   unit: "韓元",   digits: 5, bankSpread: 0.00215, buySpread: 0.00415, rateKind: "現鈔", invDigits: 2, defaultAmt: 100000, step: 10000, presets: [[100000,"10萬"],[500000,"50萬"],[1000000,"100萬"],[3000000,"300萬"]] },
+    { code: "CNY", sym: "FX:CNYTWD:FOREX", flag: "🇨🇳", name: "人民幣", unit: "人民幣", digits: 4, bankSpread: 0.025,   buySpread: 0.025,   rateKind: "即期", invDigits: 3, defaultAmt: 1000,   step: 100,   presets: [[1000,"1千"],[5000,"5千"],[10000,"1萬"],[50000,"5萬"]] },
+    { code: "USD", sym: "FX:USDTWD:FOREX", flag: "🇺🇸", name: "美元",   unit: "美元",   digits: 3, bankSpread: 0.072,   buySpread: 0.072,   rateKind: "即期", invDigits: 4, defaultAmt: 1000,   step: 100,   presets: [[100,"100"],[500,"500"],[1000,"1千"],[5000,"5千"]] }
   ];
   var FX_MAP = {};
   FX_ITEMS.forEach(function(f) { FX_MAP[f.code] = f; });
 
   var BANKS = [
     {
+      name: "中國信託",
+      channel: "Home Bank 領券",
+      url: "https://www.ctbcbank.com/twrbo/zh_tw/dep_index/dep_ratequery/dep_foreign_rates.html",
+      rules: {
+        JPY: { off: 0.0014, sellOff: 0.0014, label: "領券最高讓 0.14 分", note: "須先在App領取換匯優惠券，買／賣皆可折讓（常態約0.08–0.14分）" },
+        KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",       note: "依牌告計算，無常態讓分" },
+        CNY: { off: 0.0126, sellOff: 0.0126, label: "領券最高讓 1.26 分", note: "須先於App領券套用，買／賣皆可折讓" },
+        USD: { off: 0.035,  sellOff: 0.035,  label: "領券最高讓 3.5 分",  note: "須先於App領券（常態3.0–3.5分），買／賣皆可折讓" }
+      }
+    },
+    {
       name: "玉山銀行",
       channel: "網銀 / App",
       url: "https://www.esunbank.com/zh-tw/personal/deposit/rate/forex/foreign-exchange-rates",
       rules: {
-        JPY: { off: 0.0012, label: "減 0.12 分 (-0.0012)", note: "50萬以下減0.12分；50萬以上減0.13分（營業日09:00–23:00）" },
-        KRW: { off: 0,      label: "依牌告計價",          note: "多數銀行韓元無網銀常態減分，建議臨櫃／外幣現鈔或刷卡" },
-        CNY: { off: 0.015,  label: "減 1.5 分 (-0.015)",   note: "50萬以下減1.5分；50萬以上減1.7分" },
-        USD: { off: 0.031,  label: "減 3.1 分 (-0.031)",   note: "50萬以下減3.1分；50萬以上減3.4分" }
+        JPY: { off: 0.0012, sellOff: 0.0012, label: "買賣讓 0.12 分", note: "50萬以下買賣讓0.12分；50萬以上讓0.13分（營業日09:00–23:00）" },
+        KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",     note: "多數銀行韓元無網銀常態讓分，建議臨櫃／外幣現鈔或刷卡" },
+        CNY: { off: 0.015,  sellOff: 0.015,  label: "買賣讓 1.5 分",  note: "50萬以下買賣讓1.5分；50萬以上讓1.7分" },
+        USD: { off: 0.031,  sellOff: 0.031,  label: "買賣讓 3.1 分",  note: "50萬以下買賣讓3.1分；50萬以上讓3.4分" }
       }
     },
     {
@@ -558,32 +566,10 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       channel: "CUBE App",
       url: "https://www.cathaybk.com.tw/cathaybk/personal/product/deposit/currency-billboard/",
       rules: {
-        JPY: { off: 0.0010, label: "減 0.10 分 (-0.0010)", note: "CUBE常態減0.10分（活動特匯券最高可達-0.17分）；本行ATM領鈔免手續費" },
-        KRW: { off: 0,      label: "依牌告計價",          note: "依牌告計算，無常態減分" },
-        CNY: { off: 0.010,  label: "減 1.0 分 (-0.010)",   note: "常態數位折讓約1分（特匯券最高減1.5分）" },
-        USD: { off: 0.030,  label: "減 3.0 分 (-0.030)",   note: "CUBE常態減3分（營業日09:00–次日02:00）" }
-      }
-    },
-    {
-      name: "中國信託",
-      channel: "Home Bank 領券",
-      url: "https://www.ctbcbank.com/twrbo/zh_tw/dep_index/dep_ratequery/dep_foreign_rates.html",
-      rules: {
-        JPY: { off: 0.0014, label: "領券最高減 0.14 分",   note: "須先在App領取換匯優惠券（常態約0.08–0.14分）" },
-        KRW: { off: 0,      label: "依牌告計價",          note: "依牌告計算，無常態減分" },
-        CNY: { off: 0.0126, label: "領券最高減 1.26 分",   note: "須先於App領券套用" },
-        USD: { off: 0.035,  label: "領券最高減 3.5 分",    note: "須先於App領券（常態3.0–3.5分）" }
-      }
-    },
-    {
-      name: "台新銀行",
-      channel: "Richart / 網銀",
-      url: "https://www.taishinbank.com.tw/TSB/personal/deposit/lookup/realtime/",
-      rules: {
-        JPY: { off: 0.0007, label: "減 0.07 分 (-0.0007)", note: "Richart常態減0.07分；週三／活動券最高-0.10分；全家ATM據點多" },
-        KRW: { off: 0,      label: "依牌告計價",          note: "依牌告計算，無常態減分" },
-        CNY: { off: 0.004,  label: "減 0.4 分 (-0.004)",   note: "Richart常態減0.4分（活動券最高-0.45分）" },
-        USD: { off: 0.030,  label: "減 3.0 分 (-0.030)",   note: "Richart常態減3分（活動券最高-4.5分）" }
+        JPY: { off: 0.0010, sellOff: 0.0010, label: "買賣讓 0.10 分", note: "CUBE常態買賣讓0.10分（活動特匯券最高0.17分）；本行ATM領鈔免手續費" },
+        KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",     note: "依牌告計算，無常態讓分" },
+        CNY: { off: 0.010,  sellOff: 0.010,  label: "買賣讓 1.0 分",  note: "常態數位折讓約1分（特匯券最高1.5分）" },
+        USD: { off: 0.030,  sellOff: 0.030,  label: "買賣讓 3.0 分",  note: "CUBE常態買賣讓3分（營業日09:00–次日02:00）" }
       }
     },
     {
@@ -591,10 +577,21 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       channel: "Fubon+ 24H",
       url: "https://www.fubon.com/banking/personal/deposit/exchange_rate/exchange_rate.htm",
       rules: {
-        JPY: { off: 0.0008, label: "約減 0.08 分 (-0.0008)", note: "7×24全天候線上換匯，實際折讓視當期專案調整" },
-        KRW: { off: 0,      label: "依牌告計價",          note: "依牌告計算，無常態減分" },
-        CNY: { off: 0.008,  label: "約減 0.8 分 (-0.008)", note: "實際折讓視當期數位專案調整" },
-        USD: { off: 0.030,  label: "約減 3.0 分 (-0.030)", note: "7×24全天候線上換匯，實際折讓視當期專案調整" }
+        JPY: { off: 0.0008, sellOff: 0.0008, label: "約讓 0.08 分", note: "7×24全天候線上買賣換匯，實際折讓視當期專案調整" },
+        KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",   note: "依牌告計算，無常態讓分" },
+        CNY: { off: 0.008,  sellOff: 0.008,  label: "約讓 0.8 分",  note: "實際折讓視當期數位專案調整" },
+        USD: { off: 0.030,  sellOff: 0.030,  label: "約讓 3.0 分",  note: "7×24全天候線上買賣換匯，實際折讓視當期專案調整" }
+      }
+    },
+    {
+      name: "台新銀行",
+      channel: "Richart / 網銀",
+      url: "https://www.taishinbank.com.tw/TSB/personal/deposit/lookup/realtime/",
+      rules: {
+        JPY: { off: 0.0007, sellOff: 0.0007, label: "買賣讓 0.07 分", note: "Richart常態買賣讓0.07分；週三／活動券最高0.10分；全家ATM據點多" },
+        KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",     note: "依牌告計算，無常態讓分" },
+        CNY: { off: 0.004,  sellOff: 0.004,  label: "買賣讓 0.4 分",  note: "Richart常態買賣讓0.4分（活動券最高0.45分）" },
+        USD: { off: 0.030,  sellOff: 0.030,  label: "買賣讓 3.0 分",  note: "Richart常態買賣讓3分（活動券最高4.5分）" }
       }
     },
     {
@@ -602,10 +599,10 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       channel: "線上結匯現鈔",
       url: "https://wwwfile.megabank.com.tw/rates/D001/_@V_.asp",
       rules: {
-        JPY: { off: 0.0005, label: "現鈔減 0.05 分",       note: "免開外幣戶，線上結匯可直接桃園／松山／高雄機場領現鈔" },
-        KRW: { off: 0,      label: "現鈔免手續費",         note: "支援韓元線上結匯直接機場領鈔，不收手續費" },
-        CNY: { off: 0.005,  label: "現鈔減 0.5 分",        note: "線上結匯免手續費、機場或分行領現鈔" },
-        USD: { off: 0.020,  label: "現鈔減 2.0 分",        note: "線上結匯現鈔減2分、免手續費機場領鈔" }
+        JPY: { off: 0.0005, sellOff: 0, label: "買現鈔減 0.05 分", note: "免開外幣戶，線上買現鈔可機場領鈔；賣回依牌告計價" },
+        KRW: { off: 0,      sellOff: 0, label: "買現鈔免手續費",   note: "支援韓元線上結匯機場領鈔不收手續費；賣回依牌告" },
+        CNY: { off: 0.005,  sellOff: 0, label: "買現鈔減 0.5 分",  note: "線上結匯免手續費、機場或分行領現鈔；賣回依牌告" },
+        USD: { off: 0.020,  sellOff: 0, label: "買現鈔減 2.0 分",  note: "線上結匯買現鈔減2分、免手續費機場領鈔；賣回依牌告" }
       }
     },
     {
@@ -613,10 +610,10 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       channel: "網銀 / EasyGO",
       url: "https://rate.bot.com.tw/xrt?Lang=zh-TW",
       rules: {
-        JPY: { off: 0.0004, label: "讓千分之2 (約-0.04分)", note: "公股指標牌告；EasyGO線上結匯免手續費可機場領鈔" },
-        KRW: { off: 0,      label: "現鈔免手續費",         note: "EasyGO線上結匯韓元現鈔免手續費，可機場領鈔" },
-        CNY: { off: 0.010,  label: "讓千分之2 (約-1.0分)",  note: "網銀結購外幣帳戶享千分之2讓分" },
-        USD: { off: 0.030,  label: "網銀減 3.0 分",        note: "網銀即期減3分；EasyGO線上結匯現鈔減2分" }
+        JPY: { off: 0.0004, sellOff: 0.0004, label: "讓千分之2 (約0.04分)", note: "公股指標牌告；網銀買賣享千分之2讓分，EasyGO可機場領鈔" },
+        KRW: { off: 0,      sellOff: 0,      label: "買現鈔免手續費",       note: "EasyGO線上結匯韓元現鈔免手續費；賣回依牌告" },
+        CNY: { off: 0.010,  sellOff: 0.010,  label: "讓千分之2 (約1.0分)",  note: "網銀外幣帳戶買賣皆享千分之2讓分" },
+        USD: { off: 0.030,  sellOff: 0.030,  label: "網銀買賣讓 3.0 分",    note: "網銀即期買賣讓3分；EasyGO線上結匯現鈔減2分" }
       }
     }
   ];
@@ -661,7 +658,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     marketSym: ITEMS[0].id,  // 台指夜盤・美股分頁的目前標的
     activeId: ITEMS[0].id,   // 目前圖表顯示的標的
     activeFx: "JPY",
-    fxTwd: 10000,
+    fxAmtByCode: { JPY: 10000, KRW: 100000, CNY: 1000, USD: 1000 },
     fxCustomBase: {},
     quotes: {},
     lastPrices: {},
@@ -869,6 +866,25 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     document.querySelectorAll("#fxGrid .fx-tile").forEach(function(c) {
       c.classList.toggle("on", c.getAttribute("data-fx") === state.activeFx);
     });
+    var fx = FX_MAP[state.activeFx] || FX_ITEMS[0];
+    var curAmt = state.fxAmtByCode[fx.code];
+    if (!isFinite(curAmt) || curAmt < 0) {
+      curAmt = fx.defaultAmt;
+      state.fxAmtByCode[fx.code] = curAmt;
+    }
+    var amtLbl = document.getElementById("fxAmtLabel");
+    if (amtLbl) amtLbl.textContent = "買賣金額（" + fx.unit + "）";
+    var amtIn = document.getElementById("fxAmtInput");
+    if (amtIn) {
+      amtIn.step = String(fx.step || 100);
+      amtIn.value = String(curAmt);
+    }
+    var qWrap = document.getElementById("fxQuickAmts");
+    if (qWrap) {
+      qWrap.innerHTML = fx.presets.map(function(p) {
+        return '<button type="button" class="fx-qbtn' + (p[0] === curAmt ? ' on' : '') + '" data-amt="' + p[0] + '">' + p[1] + '</button>';
+      }).join("");
+    }
     var baseIn = document.getElementById("fxBaseInput");
     if (baseIn) {
       var v = state.fxCustomBase[state.activeFx];
@@ -1175,6 +1191,15 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       });
   }
 
+  function fmtTwdSmart(val, fxDigits) {
+    if (!isFinite(val)) return "--";
+    var abs = Math.abs(val);
+    if (abs >= 100) return fmtNum(Math.round(val), 0);
+    if (abs >= 10) return fmtNum(val, 1);
+    if (abs >= 1) return fmtNum(val, 2);
+    return fmtNum(val, Math.min(5, Math.max(2, fxDigits || 4)));
+  }
+
   function renderFxSection() {
     FX_ITEMS.forEach(function(fx) {
       var q = state.quotes[fx.sym];
@@ -1200,21 +1225,28 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     var q = state.quotes[fx.sym];
     var mid = q && isFinite(Number(q["6"])) ? Number(q["6"]) : null;
     var customBase = state.fxCustomBase[fx.code];
-    var baseRate = (customBase != null && isFinite(customBase) && customBase > 0)
+    var isCustom = customBase != null && isFinite(customBase) && customBase > 0;
+    var baseSellRate = isCustom
       ? customBase
       : (mid != null ? mid + fx.bankSpread : null);
-    var isCustom = customBase != null && isFinite(customBase) && customBase > 0;
-    var twd = isFinite(state.fxTwd) && state.fxTwd >= 0 ? state.fxTwd : 10000;
+    var baseBuyRate = isCustom
+      ? Math.max(0.0001, customBase - (fx.bankSpread + fx.buySpread))
+      : (mid != null ? Math.max(0.0001, mid - fx.buySpread) : null);
 
-    var thConv = document.getElementById("thConvert");
-    if (thConv) thConv.textContent = "NT$" + fmtNum(twd, 0) + " 約可換";
+    var foreignAmt = state.fxAmtByCode[fx.code];
+    if (!isFinite(foreignAmt) || foreignAmt < 0) foreignAmt = fx.defaultAmt;
+    var amtLabelStr = fmtNum(foreignAmt, 0) + " " + fx.unit;
+
+    var thBuy = document.getElementById("thBuyCost");
+    if (thBuy) thBuy.textContent = "買 " + amtLabelStr + " 要花（新台幣）";
+    var thSell = document.getElementById("thSellIn");
+    if (thSell) thSell.textContent = "賣 " + amtLabelStr + " 入帳（新台幣）";
 
     var sumEl = document.getElementById("fxMidSummary");
     if (sumEl) {
-      if (mid != null && baseRate != null) {
-        var midOut = twd / mid;
+      if (mid != null && baseSellRate != null && baseBuyRate != null) {
         sumEl.innerHTML = fx.flag + ' ' + fx.name + ' 國際 <b>' + fmtNum(mid, fx.digits) + '</b>｜' +
-          (isCustom ? '自訂牌告' : ('推估' + fx.rateKind)) + ' <b>' + fmtNum(baseRate, fx.digits) + '</b>（約換 ' + fmtNum(midOut, fx.code === "USD" || fx.code === "CNY" ? 1 : 0) + ' ' + fx.unit + '）';
+          (isCustom ? '自訂' : '參考') + fx.rateKind + '：賣出 <b>' + fmtNum(baseSellRate, fx.digits) + '</b> ／ 買入 <b>' + fmtNum(baseBuyRate, fx.digits) + '</b>';
       } else {
         sumEl.textContent = "即時匯率連線中…";
       }
@@ -1222,47 +1254,74 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
     var tbody = document.getElementById("bankTableBody");
     if (!tbody) return;
-    if (baseRate == null) {
+    if (baseSellRate == null || baseBuyRate == null) {
       tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--sub);padding:16px">載入即時匯率中…</td></tr>';
       return;
     }
 
     var rows = BANKS.map(function(b) {
-      var rule = b.rules[fx.code] || { off: 0, label: "依牌告計價", note: "" };
-      var finalRate = Math.max(0.0001, baseRate - rule.off);
-      return { bank: b, rule: rule, finalRate: finalRate };
+      var rule = b.rules[fx.code] || { off: 0, sellOff: 0, label: "依牌告計價", note: "" };
+      var buyOff = rule.off || 0;
+      var sellOff = rule.sellOff || 0;
+      var custBuyRate = Math.max(0.0001, baseSellRate - buyOff);
+      var custSellRate = Math.max(0.0001, Math.min(custBuyRate - 0.00001, baseBuyRate + sellOff));
+      return {
+        bank: b,
+        rule: rule,
+        buyOff: buyOff,
+        sellOff: sellOff,
+        custBuyRate: custBuyRate,
+        custSellRate: custSellRate
+      };
     });
 
-    rows.sort(function(a, b) { return a.finalRate - b.finalRate; });
-    var bestRate = rows[0] ? rows[0].finalRate : null;
-    var hasAnyDiscount = rows.some(function(r) { return r.rule.off > 0; });
-    var outDigits = (fx.code === "USD" || fx.code === "CNY") ? 1 : 0;
+    rows.sort(function(a, b) {
+      if (Math.abs(a.custBuyRate - b.custBuyRate) > 1e-9) return a.custBuyRate - b.custBuyRate;
+      return b.custSellRate - a.custSellRate;
+    });
+    var bestBuyRate = rows[0] ? rows[0].custBuyRate : null;
+    var bestSellRate = rows.reduce(function(mx, r) { return Math.max(mx, r.custSellRate); }, 0);
+    var hasAnyDiscount = rows.some(function(r) { return r.buyOff > 0 || r.sellOff > 0; });
 
     tbody.innerHTML = rows.map(function(r) {
-      var isBest = hasAnyDiscount && bestRate != null && Math.abs(r.finalRate - bestRate) < 1e-9;
-      var foreignAmt = twd / r.finalRate;
-      var baseForeignAmt = twd / baseRate;
-      var extraForeign = foreignAmt - baseForeignAmt;
-      var saveTwd = r.rule.off > 0 ? Math.round((twd / baseRate) * r.rule.off) : 0;
+      var isBestBuy = hasAnyDiscount && bestBuyRate != null && Math.abs(r.custBuyRate - bestBuyRate) < 1e-9;
+      var isBestSell = hasAnyDiscount && Math.abs(r.custSellRate - bestSellRate) < 1e-9;
+      var badgeHtml = (isBestBuy && isBestSell)
+        ? '<span class="best-badge">最划算</span>'
+        : (isBestBuy ? '<span class="best-badge">買最省</span>' : (isBestSell ? '<span class="best-badge">賣最賺</span>' : ''));
 
-      return '<tr class="' + (isBest ? 'best-row' : '') + '">' +
+      var buyCostTwd = foreignAmt * r.custBuyRate;
+      var baseBuyCostTwd = foreignAmt * baseSellRate;
+      var buySaveTwd = Math.max(0, baseBuyCostTwd - buyCostTwd);
+
+      var sellInTwd = foreignAmt * r.custSellRate;
+      var baseSellInTwd = foreignAmt * baseBuyRate;
+      var sellExtraTwd = Math.max(0, sellInTwd - baseSellInTwd);
+
+      return '<tr class="' + (isBestBuy ? 'best-row' : '') + '">' +
         '<td>' +
           '<div class="bank-name-cell">' +
             '<span>' + r.bank.name + '</span>' +
-            (isBest ? '<span class="best-badge">最省</span>' : '') +
+            badgeHtml +
             '<a class="bank-link" href="' + r.bank.url + '" target="_blank" rel="noopener">牌告↗</a>' +
           '</div>' +
           '<div style="font-size:12px;color:var(--sub)">' + r.bank.channel + '</div>' +
         '</td>' +
-        '<td><span class="disc-pill' + (r.rule.off > 0 ? '' : ' none') + '">' + r.rule.label + '</span></td>' +
         '<td>' +
-          '<span class="rate-final">' + fmtNum(r.finalRate, fx.digits) + '</span>' +
-          (r.rule.off > 0 ? '<span class="rate-base-strike">' + fmtNum(baseRate, fx.digits) + '</span>' : '') +
+          '<span class="fx-twd-main buy-cost">花 NT$' + fmtTwdSmart(buyCostTwd, fx.digits) + '</span>' +
+          '<span class="fx-unit-rate">1' + fx.unit + ' = ' + fmtNum(r.custBuyRate, fx.digits) + ' 台幣' +
+            (r.buyOff > 0 ? '<span class="rate-base-strike">' + fmtNum(baseSellRate, fx.digits) + '</span>' : '') +
+          '</span>' +
+          (buySaveTwd >= 0.5 ? '<span class="conv-save">比牌告省約 NT$' + fmtTwdSmart(buySaveTwd, fx.digits) + '</span>' : '') +
         '</td>' +
         '<td>' +
-          '<span class="conv-out">' + fmtNum(foreignAmt, outDigits) + ' ' + fx.unit + '</span>' +
-          (extraForeign > 0.05 ? '<span class="conv-save">多換 ' + fmtNum(extraForeign, outDigits) + ' ' + fx.unit + (saveTwd > 0 ? '（省約 NT$' + fmtNum(saveTwd, 0) + '）' : '') + '</span>' : '') +
+          '<span class="fx-twd-main sell-in">入帳 NT$' + fmtTwdSmart(sellInTwd, fx.digits) + '</span>' +
+          '<span class="fx-unit-rate">1' + fx.unit + ' = ' + fmtNum(r.custSellRate, fx.digits) + ' 台幣' +
+            (r.sellOff > 0 ? '<span class="rate-base-strike">' + fmtNum(baseBuyRate, fx.digits) + '</span>' : '') +
+          '</span>' +
+          (sellExtraTwd >= 0.5 ? '<span class="conv-save">比牌告多拿約 NT$' + fmtTwdSmart(sellExtraTwd, fx.digits) + '</span>' : '') +
         '</td>' +
+        '<td><span class="disc-pill' + (r.buyOff > 0 || r.sellOff > 0 ? '' : ' none') + '">' + r.rule.label + '</span></td>' +
         '<td class="bank-note">' + r.rule.note + '</td>' +
       '</tr>';
     }).join("");
@@ -2007,7 +2066,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
       app: "股匯",
-      version: "v1.7",
+      version: "v1.8",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
@@ -2060,13 +2119,14 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     renderFxSection();
   });
 
-  var fxTwdEl = document.getElementById("fxTwdInput");
-  if (fxTwdEl) {
-    fxTwdEl.addEventListener("input", function() {
-      var v = parseFloat(fxTwdEl.value);
-      state.fxTwd = isFinite(v) && v >= 0 ? v : 0;
+  var fxAmtEl = document.getElementById("fxAmtInput");
+  if (fxAmtEl) {
+    fxAmtEl.addEventListener("input", function() {
+      var v = parseFloat(fxAmtEl.value);
+      var amt = isFinite(v) && v >= 0 ? v : 0;
+      state.fxAmtByCode[state.activeFx] = amt;
       document.querySelectorAll("#fxQuickAmts .fx-qbtn").forEach(function(b) {
-        b.classList.toggle("on", Number(b.getAttribute("data-amt")) === state.fxTwd);
+        b.classList.toggle("on", Number(b.getAttribute("data-amt")) === amt);
       });
       renderFxSection();
     });
@@ -2077,8 +2137,8 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     if (!b) return;
     var amt = Number(b.getAttribute("data-amt"));
     if (!isFinite(amt)) return;
-    state.fxTwd = amt;
-    if (fxTwdEl) fxTwdEl.value = String(amt);
+    state.fxAmtByCode[state.activeFx] = amt;
+    if (fxAmtEl) fxAmtEl.value = String(amt);
     document.querySelectorAll("#fxQuickAmts .fx-qbtn").forEach(function(btn) {
       btn.classList.toggle("on", btn === b);
     });
@@ -2153,6 +2213,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
   buildTickerGrid();
   buildFxGrid();
+  syncFxActive();
   renderWatchlist();
   renderSuggestions("");
   applyTheme();
