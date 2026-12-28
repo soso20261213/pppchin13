@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.12">
+<meta name="app-version" content="v1.13">
 <link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="icon" href="icon-192-v5.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
@@ -321,7 +321,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     <div class="brand">
       <img src="icon-192-v5.png" alt="股匯">
       <h1>股匯</h1>
-      <span class="ver">v1.12</span>
+      <span class="ver">v1.13</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
@@ -331,7 +331,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     </div>
   </header>
 
-  <!-- 固定主導覽：預設一進去開啟「台股自選」，隨時一按切往「台指夜盤・美股」或「匯率折扣」 -->
+  <!-- 固定主導覽：開啟時依台北時間判斷，台股日盤時段（週一至週五 09:00–13:30）開「台股自選」，其餘時間（收盤後／盤前／週末）直接開「台指夜盤・美股」 -->
   <nav class="main-nav" id="mainNav" role="tablist" aria-label="主要功能切換">
     <button type="button" class="nav-tab on" data-view="watch" role="tab" aria-selected="true">📊 台股自選</button>
     <button type="button" class="nav-tab" data-view="market" role="tab" aria-selected="false">🌙 台指夜盤・美股</button>
@@ -2311,7 +2311,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
       app: "股匯",
-      version: "v1.12",
+      version: "v1.13",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
@@ -2476,7 +2476,17 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   renderSuggestions("");
   applyTheme();
   syncModeButtons();
-  switchView("watch"); // 預設一進去就是自選股票！
+  // 開啟時依台北時間選預設分頁：台股日盤時段（週一至週五 09:00–13:30）開台股自選；
+  // 已收盤（13:30 後）、盤前與週末直接開台指夜盤・美股。國定假日無交易日曆可判，仍依平日時間。
+  function initialViewByTaipeiTime(now) {
+    var parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now || new Date());
+    var m = {};
+    parts.forEach(function(part) { m[part.type] = part.value; });
+    var weekday = ["Mon", "Tue", "Wed", "Thu", "Fri"].indexOf(m.weekday) >= 0;
+    var hm = (parseInt(m.hour, 10) % 24) * 60 + parseInt(m.minute, 10);
+    return (weekday && hm >= 9 * 60 && hm < 13 * 60 + 30) ? "watch" : "market";
+  }
+  switchView(initialViewByTaipeiTime());
   setInterval(updateSessionBadge, 1000);
   fetchQuotes();
 
