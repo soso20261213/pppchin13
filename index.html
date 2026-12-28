@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.8">
+<meta name="app-version" content="v1.9">
 <link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="icon" href="icon-192-v5.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
@@ -153,9 +153,12 @@ button,a,input{font:inherit;color:inherit}
 .mini-btn.jump:hover{background:var(--accent-warm);color:#fff}
 
 .tw-add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
-.tw-input-wrap{flex:1 1 240px;display:flex;align-items:center;background:var(--tray);border:1.5px solid var(--line);border-radius:12px;padding:0 12px}
+.tw-input-wrap{flex:1 1 240px;display:flex;align-items:center;gap:6px;background:var(--tray);border:1.5px solid var(--line);border-radius:12px;padding:0 6px 0 12px}
 .tw-input-wrap:focus-within{border-color:var(--accent-warm);background:var(--card)}
-.tw-input-wrap input{width:100%;border:0;outline:0;background:transparent;padding:9px 0;font-size:16px;font-weight:700;color:var(--ink)}
+.tw-input-wrap input{flex:1;min-width:0;width:100%;border:0;outline:0;background:transparent;padding:9px 0;font-size:16px;font-weight:700;color:var(--ink)}
+.tw-voice-btn{flex:0 0 auto;min-height:34px;padding:5px 11px;border-radius:999px;border:1.5px solid var(--accent-warm);background:var(--card);color:var(--accent-warm);font-size:13.5px;font-weight:900;cursor:pointer;white-space:nowrap}
+.tw-voice-btn:hover{background:var(--accent-warm);color:#fff}
+.tw-voice-btn.listening{background:var(--up);border-color:var(--up);color:#fff;animation:pulse 1.2s infinite}
 .tw-add-btn{min-height:42px;padding:8px 18px;border-radius:12px;border:0;background:var(--accent-warm);color:#fff;font-size:15.5px;font-weight:900;cursor:pointer;white-space:nowrap}
 .tw-add-btn:hover{filter:brightness(1.06)}
 .tw-add-btn:disabled{opacity:.55;cursor:wait}
@@ -314,7 +317,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     <div class="brand">
       <img src="icon-192-v5.png" alt="股匯">
       <h1>股匯</h1>
-      <span class="ver">v1.8</span>
+      <span class="ver">v1.9</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
@@ -337,7 +340,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       <div class="sec-header">
         <div>
           <h2>📊 台股自選即時盤價</h2>
-          <div class="sec-sub">輸入上市／上櫃／ETF 代號或股名即查即加；點股名看即時走勢圖</div>
+          <div class="sec-sub">輸入或按🎤說上市／上櫃／ETF 代號或股名即查即加；點股名看即時走勢圖</div>
         </div>
         <div class="sec-tools">
           <button type="button" class="mini-btn jump" data-jump="market">🌙 台指・美股</button>
@@ -350,7 +353,8 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 
       <form class="tw-add-row" id="twAddForm" autocomplete="off">
         <div class="tw-input-wrap">
-          <input id="twSearchInput" type="search" placeholder="輸入台股代號或名稱，例：2330、0050、00878、6488、鴻海…" aria-label="查詢台股代號或名稱">
+          <input id="twSearchInput" type="search" placeholder="輸入或說台股代號／名稱，例：2330、鴻海…" aria-label="查詢台股代號或名稱">
+          <button type="button" class="tw-voice-btn" id="twVoiceBtn" aria-label="語音搜尋台股" title="按一下，說股名或代號，例：台積電、二三三零">🎤 語音</button>
         </div>
         <button type="submit" class="tw-add-btn" id="twAddBtn">＋ 查詢加入</button>
       </form>
@@ -2016,6 +2020,124 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     });
   }
 
+  /* ===== 語音搜尋：按🎤說股名或代號，聽懂就直接查詢加入，沒把握就填入搜尋框讓人確認 ===== */
+  function normalizeVoiceQuery(text) {
+    var s = String(text || "")
+      .replace(/[０-９Ａ-Ｚａ-ｚ]/g, function(c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/[\s　，。、？！,.?!:：;；「」『』"']/g, "")
+      .replace(/臺/g, "台")
+      .replace(/^(請幫我|幫我|請|我要|我想)?(查詢|搜尋|查一下|查|找一下|找|加入|新增)/, "")
+      .replace(/(這檔|這支|股票|股)$/, "");
+    var alias = { "紅海": "鴻海", "連發科": "聯發科", "台積": "台積電", "台達": "台達電", "大立光電": "大立光", "環球晶圓": "環球晶" };
+    if (alias[s]) s = alias[s];
+    s = s.replace(/台灣五十/g, "台灣50").replace(/台灣五零/g, "台灣50")
+         .replace(/二十年/g, "20年").replace(/二零年/g, "20年")
+         .replace(/正二$/g, "正2");
+    if (/^[零〇一二三四五六七八九兩0-9A-Za-z]+$/.test(s) && /[零〇一二三四五六七八九兩]/.test(s)) {
+      var digitMap = { "零": "0", "〇": "0", "一": "1", "二": "2", "三": "3", "四": "4", "五": "5", "六": "6", "七": "7", "八": "8", "九": "9", "兩": "2" };
+      s = s.replace(/[零〇一二三四五六七八九兩]/g, function(c) { return digitMap[c]; });
+    }
+    return s.toUpperCase();
+  }
+
+  function voiceQueryScore(q) {
+    if (!q) return -1;
+    if (/^[0-9A-Z]{4,6}$/.test(q)) return 100;
+    var score = 0;
+    POPULAR_TW.forEach(function(p) {
+      if (p[1].toUpperCase() === q) score = Math.max(score, 100);
+      else if (p[1].toUpperCase().indexOf(q) >= 0 || q.indexOf(p[1].toUpperCase()) >= 0) score = Math.max(score, 60);
+    });
+    if (/[0-9]{4,6}/.test(q)) score = Math.max(score, 40);
+    return score;
+  }
+
+  var twVoiceBtn = document.getElementById("twVoiceBtn");
+  var voiceRec = null;
+  var voiceListening = false;
+  function setVoiceListening(on) {
+    voiceListening = on;
+    if (!twVoiceBtn) return;
+    twVoiceBtn.classList.toggle("listening", on);
+    twVoiceBtn.textContent = on ? "● 聆聽中" : "🎤 語音";
+    twVoiceBtn.setAttribute("aria-label", on ? "停止語音搜尋" : "語音搜尋台股");
+  }
+  if (twVoiceBtn) {
+    twVoiceBtn.addEventListener("click", function() {
+      if (voiceListening && voiceRec) { try { voiceRec.stop(); } catch (e) {} return; }
+      var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) {
+        setTwMsg("這個瀏覽器不支援語音搜尋，請點搜尋框用鍵盤上的麥克風說話", "err");
+        return;
+      }
+      voiceRec = new Rec();
+      voiceRec.lang = "zh-TW";
+      voiceRec.interimResults = true;
+      voiceRec.maxAlternatives = 5;
+      voiceRec.continuous = false;
+      var gotFinal = false;
+      voiceRec.onstart = function() {
+        setVoiceListening(true);
+        setTwMsg("聆聽中…請說股名或代號，例：台積電、二三三零", "");
+      };
+      voiceRec.onresult = function(ev) {
+        var interim = "", finals = [];
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          var res = ev.results[i];
+          if (res.isFinal) {
+            for (var j = 0; j < res.length; j++) finals.push(res[j].transcript);
+          } else if (res[0]) {
+            interim += res[0].transcript;
+          }
+        }
+        if (interim && twSearchEl) {
+          twSearchEl.value = normalizeVoiceQuery(interim);
+          renderSuggestions(twSearchEl.value);
+        }
+        if (!finals.length) return;
+        gotFinal = true;
+        var best = "", bestScore = -1;
+        finals.forEach(function(t) {
+          var q = normalizeVoiceQuery(t);
+          var sc = voiceQueryScore(q);
+          if (sc > bestScore) { bestScore = sc; best = q; }
+        });
+        if (twSearchEl) twSearchEl.value = best;
+        renderSuggestions(best);
+        if (bestScore >= 100) {
+          addTaiwanStock(best);
+        } else if (best) {
+          setTwMsg("聽到「" + best + "」，已填入搜尋框，請點下方建議或按「查詢加入」", "");
+        } else {
+          setTwMsg("沒聽清楚，請再按🎤說一次股名或代號", "err");
+        }
+      };
+      voiceRec.onerror = function(ev) {
+        if (ev.error === "aborted") return;
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+          setTwMsg("麥克風權限未開啟，請在瀏覽器允許股匯使用麥克風後再按🎤", "err");
+        } else if (ev.error === "no-speech") {
+          setTwMsg("沒聽到聲音，請再按🎤說股名或代號", "err");
+        } else if (ev.error === "audio-capture") {
+          setTwMsg("找不到麥克風，請確認裝置麥克風可用後再試", "err");
+        } else if (ev.error === "network") {
+          setTwMsg("語音辨識需要網路，連上網路後再按🎤", "err");
+        } else {
+          setTwMsg("語音搜尋沒成功，請再按🎤試一次，或直接打字查詢", "err");
+        }
+      };
+      voiceRec.onend = function() {
+        setVoiceListening(false);
+        voiceRec = null;
+        if (!gotFinal && twSearchEl && !twSearchEl.value) renderSuggestions("");
+      };
+      try { voiceRec.start(); } catch (e) {
+        setVoiceListening(false);
+        setTwMsg("語音搜尋啟動失敗，請再按🎤試一次", "err");
+      }
+    });
+  }
+
   document.getElementById("twAddForm").addEventListener("submit", function(e) {
     e.preventDefault();
     addTaiwanStock(twSearchEl ? twSearchEl.value : "");
@@ -2066,7 +2188,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
       app: "股匯",
-      version: "v1.8",
+      version: "v1.9",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
