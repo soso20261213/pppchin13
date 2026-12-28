@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.9">
+<meta name="app-version" content="v1.10">
 <link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="icon" href="icon-192-v5.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
@@ -236,6 +236,10 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
 .best-badge{font-size:11px;font-weight:900;padding:1px 6px;border-radius:999px;background:var(--accent-warm);color:#fff}
 .bank-link{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--sub);text-decoration:none}
 .bank-link:hover{border-color:var(--accent-warm);color:var(--accent-warm)}
+.bank-link.order{border-color:var(--accent-warm);background:var(--accent-warm);color:#fff;font-size:12.5px;font-weight:900;padding:3px 10px}
+.bank-link.order:hover{color:#fff;filter:brightness(1.08)}
+.fx-sync{font-size:12.5px;color:var(--sub);font-weight:700;white-space:nowrap}
+.mini-btn:disabled{opacity:.55;cursor:wait}
 .disc-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;font-weight:800;background:var(--down-bg);color:var(--down);white-space:nowrap}
 .disc-pill.none{background:var(--tray);color:var(--sub)}
 .fx-twd-main{font-size:16.5px;font-weight:900;color:var(--ink);white-space:nowrap}
@@ -317,7 +321,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     <div class="brand">
       <img src="icon-192-v5.png" alt="股匯">
       <h1>股匯</h1>
-      <span class="ver">v1.9</span>
+      <span class="ver">v1.10</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
@@ -460,6 +464,8 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
           <div class="sec-sub" id="fxSubInfo">以日元排序第一・各銀行直接顯示「買外幣要花多少台幣」與「賣外幣入帳多少台幣」</div>
         </div>
         <div class="sec-tools">
+          <span class="fx-sync" id="syncInfoFx">同步中…</span>
+          <button type="button" class="mini-btn jump" id="btnFxRefresh">🔄 更新匯率</button>
           <button type="button" class="mini-btn jump" data-jump="watch">📊 回台股自選</button>
           <button type="button" class="mini-btn jump" data-jump="market">🌙 台指・美股</button>
         </div>
@@ -498,7 +504,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       </div>
 
       <div class="fx-foot">
-        💡「買入要花」＝依銀行牌告賣出價扣除網銀減分（花越少越省）；「賣出入帳」＝依銀行牌告買入價加上網銀加分（入帳越多越划算）。基準價依即時國際匯率＋台灣銀行常見點差推估，亦可於上方「牌告賣出」填入銀行當下牌告價精算；實際成交價與活動加碼券請點銀行旁「牌告↗」以各行官網為準。
+        💡「買入要花」＝依銀行牌告賣出價扣除網銀減分（花越少越省）；「賣出入帳」＝依銀行牌告買入價加上網銀加分（入帳越多越划算）。下方銀行金額是依即時國際匯率＋台灣銀行常見點差推估、不是各銀行即時牌告，亦可於上方「牌告賣出」填入銀行當下牌告價精算；要下單買外幣請點銀行旁「去換匯↗」到各行官方網銀／App／線上結匯，實際成交價與活動加碼券以銀行當下顯示為準。
       </div>
     </section>
   </div>
@@ -547,6 +553,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       name: "中國信託",
       channel: "Home Bank 領券",
       url: "https://www.ctbcbank.com/twrbo/zh_tw/dep_index/dep_ratequery/dep_foreign_rates.html",
+      orderUrl: "https://www.ctbcbank.com/content/dam/minisite/long/Fx/iForex/exchange.html",
       rules: {
         JPY: { off: 0.0014, sellOff: 0.0014, label: "領券最高讓 0.14 分", note: "須先在App領取換匯優惠券，買／賣皆可折讓（常態約0.08–0.14分）" },
         KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",       note: "依牌告計算，無常態讓分" },
@@ -558,6 +565,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       name: "玉山銀行",
       channel: "網銀 / App",
       url: "https://www.esunbank.com/zh-tw/personal/deposit/rate/forex/foreign-exchange-rates",
+      orderUrl: "https://ebank.esunbank.com.tw",
       rules: {
         JPY: { off: 0.0012, sellOff: 0.0012, label: "買賣讓 0.12 分", note: "50萬以下買賣讓0.12分；50萬以上讓0.13分（營業日09:00–23:00）" },
         KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",     note: "多數銀行韓元無網銀常態讓分，建議臨櫃／外幣現鈔或刷卡" },
@@ -569,6 +577,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       name: "國泰世華",
       channel: "CUBE App",
       url: "https://www.cathaybk.com.tw/cathaybk/personal/product/deposit/currency-billboard/",
+      orderUrl: "https://www.cathaybk.com.tw/cathaybk/promo/event/CUBE/Applife/index.html",
       rules: {
         JPY: { off: 0.0010, sellOff: 0.0010, label: "買賣讓 0.10 分", note: "CUBE常態買賣讓0.10分（活動特匯券最高0.17分）；本行ATM領鈔免手續費" },
         KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",     note: "依牌告計算，無常態讓分" },
@@ -580,6 +589,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       name: "台北富邦",
       channel: "Fubon+ 24H",
       url: "https://www.fubon.com/banking/personal/deposit/exchange_rate/exchange_rate.htm",
+      orderUrl: "https://www.fubon.com/banking/event/DigitalService/Online_FX/index.html",
       rules: {
         JPY: { off: 0.0008, sellOff: 0.0008, label: "約讓 0.08 分", note: "7×24全天候線上買賣換匯，實際折讓視當期專案調整" },
         KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",   note: "依牌告計算，無常態讓分" },
@@ -591,6 +601,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       name: "台新銀行",
       channel: "Richart / 網銀",
       url: "https://www.taishinbank.com.tw/TSB/personal/deposit/lookup/realtime/",
+      orderUrl: "https://richart.tw/TSDIB_RichartWeb/foreign-currency",
       rules: {
         JPY: { off: 0.0007, sellOff: 0.0007, label: "買賣讓 0.07 分", note: "Richart常態買賣讓0.07分；週三／活動券最高0.10分；全家ATM據點多" },
         KRW: { off: 0,      sellOff: 0,      label: "依牌告計價",     note: "依牌告計算，無常態讓分" },
@@ -602,6 +613,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       name: "兆豐銀行",
       channel: "線上結匯現鈔",
       url: "https://wwwfile.megabank.com.tw/rates/D001/_@V_.asp",
+      orderUrl: "https://ebank.megabank.com.tw/global2/fs/fs04/PFS40410.faces",
       rules: {
         JPY: { off: 0.0005, sellOff: 0, label: "買現鈔減 0.05 分", note: "免開外幣戶，線上買現鈔可機場領鈔；賣回依牌告計價" },
         KRW: { off: 0,      sellOff: 0, label: "買現鈔免手續費",   note: "支援韓元線上結匯機場領鈔不收手續費；賣回依牌告" },
@@ -613,6 +625,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
       name: "臺灣銀行",
       channel: "網銀 / EasyGO",
       url: "https://rate.bot.com.tw/xrt?Lang=zh-TW",
+      orderUrl: "https://fctc.bot.com.tw/",
       rules: {
         JPY: { off: 0.0004, sellOff: 0.0004, label: "讓千分之2 (約0.04分)", note: "公股指標牌告；網銀買賣享千分之2讓分，EasyGO可機場領鈔" },
         KRW: { off: 0,      sellOff: 0,      label: "買現鈔免手續費",       note: "EasyGO線上結匯韓元現鈔免手續費；賣回依牌告" },
@@ -1308,6 +1321,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
             '<span>' + r.bank.name + '</span>' +
             badgeHtml +
             '<a class="bank-link" href="' + r.bank.url + '" target="_blank" rel="noopener">牌告↗</a>' +
+            (r.bank.orderUrl ? '<a class="bank-link order" href="' + r.bank.orderUrl + '" target="_blank" rel="noopener" title="到' + r.bank.name + '官方' + r.bank.channel + '下單買外幣（需登入，成交價以銀行當下顯示為準）">去換匯↗</a>' : '') +
           '</div>' +
           '<div style="font-size:12px;color:var(--sub)">' + r.bank.channel + '</div>' +
         '</td>' +
@@ -1514,14 +1528,18 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
         var tStr = "更新於 " + fmtTaipei(Math.floor(Date.now() / 1000), "time");
         var s1 = document.getElementById("syncInfo");
         var s2 = document.getElementById("syncInfoWatch");
+        var s3 = document.getElementById("syncInfoFx");
         if (s1) s1.textContent = tStr;
         if (s2) s2.textContent = tStr;
+        if (s3) s3.textContent = "自動更新・" + tStr;
       })
       .catch(function() {
         var s1 = document.getElementById("syncInfo");
         var s2 = document.getElementById("syncInfoWatch");
+        var s3 = document.getElementById("syncInfoFx");
         if (s1) s1.textContent = "連線重試中…";
         if (s2) s2.textContent = "連線重試中…";
+        if (s3) s3.textContent = "連線重試中…";
       })
       .finally(function() {
         state.quoteBusy = false;
@@ -2188,7 +2206,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
       app: "股匯",
-      version: "v1.9",
+      version: "v1.10",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
@@ -2228,6 +2246,19 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
         }
       };
       reader.readAsText(f, "utf-8");
+    });
+  }
+
+  var btnFxRefresh = document.getElementById("btnFxRefresh");
+  if (btnFxRefresh) {
+    btnFxRefresh.addEventListener("click", function() {
+      if (state.quoteBusy) return;
+      btnFxRefresh.disabled = true;
+      btnFxRefresh.textContent = "🔄 更新中…";
+      fetchQuotes().finally(function() {
+        btnFxRefresh.disabled = false;
+        btnFxRefresh.textContent = "🔄 更新匯率";
+      });
     });
   }
 
