@@ -21,7 +21,7 @@ html:not(.xian-gate-locked) #xian-gate{display:none!important;}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#141e46">
-<meta name="app-version" content="v1.11">
+<meta name="app-version" content="v1.12">
 <link rel="manifest" href="manifest.webmanifest?v=5">
 <link rel="icon" href="icon-192-v5.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon-v5.png">
@@ -321,7 +321,7 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     <div class="brand">
       <img src="icon-192-v5.png" alt="股匯">
       <h1>股匯</h1>
-      <span class="ver">v1.11</span>
+      <span class="ver">v1.12</span>
       <span class="session-pill" id="sessionPill"><span class="live-dot"></span><span id="sessionText">連線中…</span></span>
     </div>
     <div class="top-tools">
@@ -349,6 +349,8 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
         <div class="sec-tools">
           <button type="button" class="mini-btn jump" data-jump="market">🌙 台指・美股</button>
           <button type="button" class="mini-btn jump" data-jump="fx">💱 匯率折扣</button>
+          <button type="button" class="mini-btn" id="btnSortCode" title="自選清單依股票代號排序，再按一次反向">依代號排</button>
+          <button type="button" class="mini-btn" id="btnSortName" title="自選清單依股票名稱排序，再按一次反向">依名稱排</button>
           <button type="button" class="mini-btn" id="btnExportJson">匯出備份</button>
           <button type="button" class="mini-btn" id="btnImportJson">匯入還原</button>
           <input type="file" id="importFileInput" accept="application/json,.json" hidden>
@@ -2283,10 +2285,33 @@ body.dark .bank-table tr.best-row{background:rgba(217,91,67,.13)}
     }
   });
 
+  /* 依代號／名稱整份排序（加權指數固定第一檔；再按同一顆反向；排完仍可用 ↑↓ 微調） */
+  var watchSortState = { key: "", dir: 1 };
+  function sortWatchlist(key) {
+    var dir = watchSortState.key === key ? -watchSortState.dir : 1;
+    watchSortState = { key: key, dir: dir };
+    var head = watchlist.filter(function(w) { return w.code === "TSE01"; });
+    var rest = watchlist.filter(function(w) { return w.code !== "TSE01"; });
+    rest.sort(function(a, b) {
+      var c = key === "code"
+        ? (a.code < b.code ? -1 : a.code > b.code ? 1 : 0)
+        : a.name.localeCompare(b.name, "zh-Hant-TW");
+      return c * dir;
+    });
+    watchlist = head.concat(rest);
+    saveWatchlist();
+    renderWatchlist();
+    document.getElementById("btnSortCode").textContent = "依代號排" + (key === "code" ? (dir > 0 ? "↑" : "↓") : "");
+    document.getElementById("btnSortName").textContent = "依名稱排" + (key === "name" ? (dir > 0 ? "↑" : "↓") : "");
+    setTwMsg("已依" + (key === "code" ? "代號" : "名稱") + (dir > 0 ? "由小到大" : "由大到小") + "排序（加權指數固定第一檔）", "ok");
+  }
+  document.getElementById("btnSortCode").addEventListener("click", function() { sortWatchlist("code"); });
+  document.getElementById("btnSortName").addEventListener("click", function() { sortWatchlist("name"); });
+
   document.getElementById("btnExportJson").addEventListener("click", function() {
     var payload = {
       app: "股匯",
-      version: "v1.11",
+      version: "v1.12",
       exportedAt: new Date().toISOString(),
       watchlist: watchlist,
       prefs: prefs
